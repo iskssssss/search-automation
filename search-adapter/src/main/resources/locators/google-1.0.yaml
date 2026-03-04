@@ -1,0 +1,27 @@
+version: "1.0"
+engine: "google"
+selectors:
+  # 搜索结果容器
+  result_container: "div.g"
+  
+  # 标题选择器
+  title: "h3"
+  
+  # URL 选择器
+  url: "a[href]"
+  
+  # 描述选择器
+  description: "div.VwiC3b"
+  
+  # 显示 URL 选择器
+  display_url: "cite"
+  
+  # 广告标识选择器
+  ad_indicator: "span:contains('广告'), span:contains('Ad')"
+  
+  # 位置属性
+  position_attribute: "data-position"
+  
+  # 富文本片段选择器
+  rich_snippet_rating: "span.z3HNkc"
+  rich_snippet_price: "span.a8Pemb"

@@ -1,0 +1,42 @@
+# 代理池配置示例
+# 将此配置复制到 application.yml 或 application-{profile}.yml 中使用
+
+search:
+  automation:
+    # 代理池配置
+    proxy:
+      # 是否启用代理池
+      enabled: false
+      
+      # 最大失败次数阈值（连续失败超过此值将淘汰代理）
+      maxFailureCount: 10
+      
+      # 失败率阈值（总失败率超过此值将淘汰代理，0.0-1.0）
+      failureRateThreshold: 0.5
+      
+      # 轮换策略：ROUND_ROBIN（轮询）、RANDOM（随机）、WEIGHTED（加权）
+      rotationStrategy: WEIGHTED
+      
+      # 代理地址列表（格式：host:port）
+      addresses:
+        - "proxy1.example.com:8080"
+        - "proxy2.example.com:8080"
+        - "proxy3.example.com:8080"
+    
+    # 预测性缓存配置
+    cache:
+      predictive:
+        # 是否启用预测性缓存
+        enabled: true
+        
+        # 最大统计信息数量
+        maxStatisticsSize: 1000
+        
+        # 热门查询阈值（访问次数超过此值视为热门）
+        hotQueryThreshold: 5
+        
+        # 预加载前 N 个热门查询
+        preloadTopN: 20
+        
+        # 预热间隔（分钟）
+        warmupIntervalMinutes: 30

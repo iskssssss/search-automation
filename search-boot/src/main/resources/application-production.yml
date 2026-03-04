@@ -1,0 +1,462 @@
+# Selenium 搜索自动化系统 - 生产环境配置
+# 模块：search-boot
+# 版本：1.0
+# 环境：Production
+# 最后更新：2024-01
+
+spring:
+  application:
+    name: search-automation
+  
+  # Redis 配置 - 生产环境（需求：11.4 - 缓存服务）
+  data:
+    redis:
+      host: ${REDIS_HOST:redis.production.example.com}
+      port: ${REDIS_PORT:6380}
+      password: ${REDIS_PASSWORD}  # 必须通过环境变量提供
+      database: ${REDIS_DATABASE:0}
+      timeout: 5000ms
+      ssl:
+        enabled: true  # 启用 SSL/TLS 加密
+        bundle: redis  # SSL bundle 名称
+      lettuce:
+        pool:
+          max-active: 20  # 生产环境增加连接池大小
+          max-idle: 10
+          min-idle: 5
+          max-wait: 3000ms
+        shutdown-timeout: 5000ms
+        cluster:
+          refresh:
+            adaptive: true  # 自适应集群拓扑刷新
+            period: 30s
+  
+  # SSL Bundle 配置（Spring Boot 3.1+）
+  ssl:
+    bundle:
+      jks:
+        redis:
+          keystore:
+            location: ${REDIS_KEYSTORE_LOCATION:classpath:ssl/redis-keystore.jks}
+            password: ${REDIS_KEYSTORE_PASSWORD}
+            type: JKS
+          truststore:
+            location: ${REDIS_TRUSTSTORE_LOCATION:classpath:ssl/redis-truststore.jks}
+            password: ${REDIS_TRUSTSTORE_PASSWORD}
+            type: JKS
+  
+  # Kafka 配置 - 生产环境（需求：9.5 - 消息推送）
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}  # 生产环境默认启用
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka-1.production.example.com:9093,kafka-2.production.example.com:9093,kafka-3.production.example.com:9093}
+    
+    # 生产者配置
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all  # 确保所有副本确认
+      retries: 5  # 增加重试次数
+      batch-size: 32768  # 增加批次大小以提高吞吐量
+      buffer-memory: 67108864  # 64MB 缓冲区
+      compression-type: lz4  # 使用 LZ4 压缩（更快）
+      linger-ms: 10  # 批次延迟时间
+      max-in-flight-requests-per-connection: 5
+      enable-idempotence: true  # 启用幂等性
+      transaction-id-prefix: search-automation-tx-
+      properties:
+        # 安全配置
+        security.protocol: SASL_SSL
+        sasl.mechanism: SCRAM-SHA-512
+        sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_USERNAME}" password="${KAFKA_PASSWORD}";
+        # SSL 配置
+        ssl.truststore.location: ${KAFKA_TRUSTSTORE_LOCATION:/etc/ssl/kafka/truststore.jks}
+        ssl.truststore.password: ${KAFKA_TRUSTSTORE_PASSWORD}
+        ssl.keystore.location: ${KAFKA_KEYSTORE_LOCATION:/etc/ssl/kafka/keystore.jks}
+        ssl.keystore.password: ${KAFKA_KEYSTORE_PASSWORD}
+        ssl.key.password: ${KAFKA_KEY_PASSWORD}
+        ssl.endpoint.identification.algorithm: https
+    
+    # 消费者配置
+    consumer:
+      group-id: search-automation-consumer-prod
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false  # 手动提交偏移量
+      max-poll-records: 500
+      max-poll-interval-ms: 300000
+      session-timeout-ms: 30000
+      heartbeat-interval-ms: 10000
+      properties:
+        spring.json.trusted.packages: com.zhixiaoyuan.search.domain.model
+        # 安全配置
+        security.protocol: SASL_SSL
+        sasl.mechanism: SCRAM-SHA-512
+        sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_USERNAME}" password="${KAFKA_PASSWORD}";
+        # SSL 配置
+        ssl.truststore.location: ${KAFKA_TRUSTSTORE_LOCATION:/etc/ssl/kafka/truststore.jks}
+        ssl.truststore.password: ${KAFKA_TRUSTSTORE_PASSWORD}
+        ssl.keystore.location: ${KAFKA_KEYSTORE_LOCATION:/etc/ssl/kafka/keystore.jks}
+        ssl.keystore.password: ${KAFKA_KEYSTORE_PASSWORD}
+        ssl.key.password: ${KAFKA_KEY_PASSWORD}
+        ssl.endpoint.identification.algorithm: https
+    
+    # 主题配置
+    topics:
+      search-results: search.results.prod
+      search-events: search.events.prod
+      search-errors: search.errors.prod
+    
+    # 管理配置
+    admin:
+      properties:
+        security.protocol: SASL_SSL
+        sasl.mechanism: SCRAM-SHA-512
+        sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_USERNAME}" password="${KAFKA_PASSWORD}";
+        ssl.truststore.location: ${KAFKA_TRUSTSTORE_LOCATION:/etc/ssl/kafka/truststore.jks}
+        ssl.truststore.password: ${KAFKA_TRUSTSTORE_PASSWORD}
+
+# 搜索自动化系统配置 - 生产环境
+search:
+  automation:
+    # WebDriver 配置（需求：3.7, 设计特性 1, 3）
+    webDriver:
+      poolSize: 20  # 生产环境增加池大小
+      minIdle: 5
+      maxUsageCount: 100
+      browserType: CHROME
+      headless: true
+      enableStealth: true
+      enableZombieProcessCleaner: true
+      zombieCleanupIntervalMinutes: 5
+      zombieThresholdHours: 1
+      pageLoadTimeout: 45s  # 生产环境增加超时时间
+      scriptTimeout: 45s
+      implicitWaitTimeout: 15s
+      proxyServer: ${PROXY_SERVER:}  # 通过环境变量配置
+      userDataDir: ${USER_DATA_DIR:/var/lib/search-automation/user-data}
+    
+    # 缓存配置（需求：11.4）
+    cache:
+      enabled: true
+      ttl: 12h  # 生产环境缩短 TTL
+      redisHost: ${REDIS_HOST:redis.production.example.com}
+      redisPort: ${REDIS_PORT:6380}
+      redisPassword: ${REDIS_PASSWORD}
+      redisDatabase: ${REDIS_DATABASE:0}
+      keyPrefix: "search:prod:"
+    
+    # 重试配置（需求：4.3）
+    retry:
+      maxAttempts: 5  # 生产环境增加重试次数
+      initialBackoff: 2s
+      backoffMultiplier: 2.0
+      maxBackoff: 60s
+      jitterFactor: 0.5
+      retryableExceptions:
+        - com.zhixiaoyuan.search.common.exception.SearchTimeoutException
+        - com.zhixiaoyuan.search.common.exception.WebDriverAcquisitionException
+    
+    # 断路器配置（需求：4.5）
+    circuitBreaker:
+      failureRateThreshold: 40  # 生产环境更严格的阈值
+      slowCallRateThreshold: 40
+      slowCallDurationThreshold: 15s
+      slidingWindowSize: 200
+      minimumNumberOfCalls: 20
+      permittedNumberOfCallsInHalfOpenState: 10
+      waitDurationInOpenState: 120s
+      automaticTransitionFromOpenToHalfOpenEnabled: true
+    
+    # 速率限制配置（需求：12.1）
+    rateLimit:
+      enabled: true
+      defaultRequestsPerSecond: 2  # 生产环境更保守的限制
+      limitRefreshPeriod: 1s
+      timeoutDuration: 10s
+      engineLimits:
+        google: 3
+        bing: 5
+        baidu: 2
+        duckduckgo: 3
+    
+    # 并发配置（需求：10.4）
+    concurrency:
+      corePoolSize: 10
+      maxPoolSize: 50  # 生产环境增加最大线程数
+      queueCapacity: 500
+      keepAliveTime: 120s
+      threadNamePrefix: "search-executor-prod-"
+      maxConcurrentSearches: 30
+      taskTimeout: 120s
+    
+    # 健康检查配置（需求：8.4, 设计特性 4）
+    healthCheck:
+      enabled: true
+      intervalMinutes: 10  # 生产环境更频繁的检查
+      alertThreshold: 2  # 更快触发告警
+      circuitBreakerThreshold: 3
+      benchmarkKeywords:
+        - test
+        - example
+        - hello world
+      timeout: 45s
+    
+    # 代理池配置（需求：12.3）
+    proxy:
+      enabled: ${PROXY_ENABLED:true}  # 生产环境启用代理
+      rotationStrategy: LEAST_USED
+      maxFailureCount: 5
+      healthCheckInterval: 3m
+      proxies: ${PROXY_LIST:}  # 通过环境变量提供 JSON 格式的代理列表
+    
+    # Robots.txt 配置（需求：12.4）
+    robotsTxt:
+      enabled: true
+      cacheEnabled: true
+      cacheTtl: 24h
+      userAgent: "SearchAutomationBot/1.0 (+https://example.com/bot)"
+      timeout: 10s
+    
+    # 适配器配置（需求：5.3, 5.4, 5.5）
+    adapter:
+      locatorsConfigPath: "file:/etc/search-automation/locators/"  # 生产环境使用外部配置
+      hotReloadEnabled: true
+      hotReloadInterval: 30s  # 生产环境更频繁的热加载
+      defaultEngine: google
+      enabledEngines:
+        - google
+        - bing
+        - baidu
+        - duckduckgo
+      grayscale:
+        enabled: ${GRAYSCALE_ENABLED:false}
+        google:
+          v1: ${GOOGLE_V1_TRAFFIC:100}
+          v2: ${GOOGLE_V2_TRAFFIC:0}
+
+# 日志配置 - 生产环境（需求：8.2, 8.3）
+logging:
+  level:
+    root: WARN
+    com.zhixiaoyuan.search: INFO  # 生产环境降低日志级别
+    com.zhixiaoyuan.search.infrastructure.driver.ZombieProcessCleaner: WARN
+    com.zhixiaoyuan.search.monitoring: INFO
+    org.springframework.web: WARN
+    org.springframework.data.redis: ERROR
+    org.apache.kafka: ERROR
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  
+  file:
+    name: /var/log/search-automation/search-automation.log
+    max-size: 500MB  # 生产环境增加日志文件大小
+    max-history: 90  # 保留 90 天
+    total-size-cap: 20GB
+
+# 管理端点配置 - 生产环境（需求：8.4）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus  # 生产环境限制暴露的端点
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized  # 生产环境限制健康检查详情
+      show-components: when-authorized
+      probes:
+        enabled: true
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+        step: 30s  # 生产环境更频繁的指标推送
+    tags:
+      application: ${spring.application.name}
+      environment: production
+      datacenter: ${DATACENTER:default}
+      region: ${REGION:default}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99, 0.999
+      slo:
+        http.server.requests: 100ms,500ms,1s,3s,5s  # SLA 目标
+  
+  health:
+    redis:
+      enabled: true
+    diskspace:
+      enabled: true
+      threshold: 50GB  # 生产环境增加磁盘空间阈值
+  
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
+    git:
+      mode: full  # 包含完整的 Git 信息
+
+# 服务器配置 - 生产环境
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+    min-response-size: 1024
+  
+  tomcat:
+    threads:
+      max: 500  # 生产环境增加最大线程数
+      min-spare: 50
+    connection-timeout: 30s
+    max-connections: 20000
+    accept-count: 200
+    accesslog:
+      enabled: true  # 生产环境启用访问日志
+      directory: /var/log/search-automation/access
+      prefix: access_log
+      suffix: .log
+      pattern: "%h %l %u %t \"%r\" %s %b %D"
+      rotate: true
+      max-days: 30
+
+# 安全配置（生产环境）
+security:
+  # API 认证配置
+  api:
+    key:
+      enabled: ${API_KEY_ENABLED:true}
+      header-name: X-API-Key
+      keys: ${API_KEYS:}  # 通过环境变量提供逗号分隔的 API Key 列表
+  
+  # 请求签名配置（设计特性 9）
+  signature:
+    enabled: ${SIGNATURE_ENABLED:false}
+    algorithm: HmacSHA256
+    secret: ${SIGNATURE_SECRET:}
+  
+  # 敏感词过滤配置（设计特性 9）
+  sensitiveWord:
+    enabled: ${SENSITIVE_WORD_FILTER_ENABLED:true}
+    dictionaryPath: file:/etc/search-automation/sensitive-words.txt
+  
+  # 数据脱敏配置（设计特性 9）
+  dataMasking:
+    enabled: true
+    rules:
+      - field: ip
+        strategy: hash
+      - field: userId
+        strategy: partial
+      - field: email
+        strategy: mask
+
+# 监控告警配置（生产环境）
+monitoring:
+  alerts:
+    enabled: ${ALERTS_ENABLED:true}
+    # Webhook 告警
+    webhook:
+      url: ${ALERT_WEBHOOK_URL:}
+      timeout: 5s
+    # 邮件告警
+    email:
+      enabled: ${EMAIL_ALERTS_ENABLED:false}
+      smtp:
+        host: ${SMTP_HOST:}
+        port: ${SMTP_PORT:587}
+        username: ${SMTP_USERNAME:}
+        password: ${SMTP_PASSWORD:}
+        from: ${ALERT_EMAIL_FROM:alerts@example.com}
+        to: ${ALERT_EMAIL_TO:ops@example.com}
+    # 钉钉告警
+    dingtalk:
+      enabled: ${DINGTALK_ALERTS_ENABLED:false}
+      webhook: ${DINGTALK_WEBHOOK_URL:}
+      secret: ${DINGTALK_SECRET:}
+
+# 备份和灾难恢复配置
+backup:
+  enabled: ${BACKUP_ENABLED:true}
+  schedule: "0 0 2 * * ?"  # 每天凌晨 2 点
+  retention:
+    days: 30
+  storage:
+    type: ${BACKUP_STORAGE_TYPE:s3}  # s3, local, nfs
+    s3:
+      bucket: ${S3_BACKUP_BUCKET:}
+      region: ${S3_REGION:us-east-1}
+      accessKey: ${S3_ACCESS_KEY:}
+      secretKey: ${S3_SECRET_KEY:}
+    local:
+      path: /var/backups/search-automation
+
+# 性能调优配置（生产环境）
+performance:
+  # 连接池预热（设计特性 6）
+  warmup:
+    enabled: true
+    onStartup: true
+    preCreateInstances: 5
+  
+  # 预测性缓存（设计特性 6）
+  predictiveCache:
+    enabled: ${PREDICTIVE_CACHE_ENABLED:false}
+    popularKeywords:
+      - java
+      - python
+      - spring boot
+      - docker
+      - kubernetes
+  
+  # 自适应超时（设计特性 7）
+  adaptiveTimeout:
+    enabled: ${ADAPTIVE_TIMEOUT_ENABLED:false}
+    minSeconds: 15
+    maxSeconds: 120
+    windowSize: 100
+
+# 合规性配置
+compliance:
+  # GDPR 合规
+  gdpr:
+    enabled: ${GDPR_ENABLED:true}
+    dataRetentionDays: 90
+    anonymizeAfterDays: 30
+  
+  # 审计日志
+  audit:
+    enabled: true
+    logPath: /var/log/search-automation/audit
+    retentionDays: 365
+
+# 环境变量说明
+# 必需的环境变量：
+# - REDIS_PASSWORD: Redis 密码
+# - KAFKA_USERNAME: Kafka 用户名
+# - KAFKA_PASSWORD: Kafka 密码
+# - KAFKA_TRUSTSTORE_PASSWORD: Kafka Truststore 密码
+# - KAFKA_KEYSTORE_PASSWORD: Kafka Keystore 密码
+# - KAFKA_KEY_PASSWORD: Kafka Key 密码
+#
+# 可选的环境变量：
+# - REDIS_HOST: Redis 主机地址
+# - REDIS_PORT: Redis 端口
+# - KAFKA_BOOTSTRAP_SERVERS: Kafka 服务器列表
+# - PROXY_SERVER: 代理服务器地址
+# - API_KEYS: API Key 列表
+# - ALERT_WEBHOOK_URL: 告警 Webhook URL
+# - S3_BACKUP_BUCKET: S3 备份桶名称

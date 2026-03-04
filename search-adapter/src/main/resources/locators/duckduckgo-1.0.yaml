@@ -1,0 +1,23 @@
+version: "1.0"
+engine: "duckduckgo"
+selectors:
+  # 搜索结果容器
+  result_container: "article[data-testid='result']"
+  
+  # 标题选择器
+  title: "h2 a[data-testid='result-title-a']"
+  
+  # URL 选择器
+  url: "h2 a[data-testid='result-title-a'][href]"
+  
+  # 描述选择器
+  description: "div[data-result='snippet']"
+  
+  # 显示 URL 选择器
+  display_url: "a[data-testid='result-extras-url-link']"
+  
+  # 广告标识选择器
+  ad_indicator: "span:contains('Ad')"
+  
+  # 位置属性
+  position_attribute: "data-position"

@@ -1,0 +1,346 @@
+# Selenium 搜索自动化系统配置文件
+# 模块：search-boot
+# 版本：1.0
+# 最后更新：2024-01
+
+spring:
+  application:
+    name: search-automation
+    version: 1.0.0
+
+  profiles:
+    default: dev
+  
+  # Spring 调度器配置
+  task:
+    scheduling:
+      pool:
+        size: 5  # 定时任务线程池大小
+  
+  # Spring 生命周期配置
+  lifecycle:
+    timeout-per-shutdown-phase: 30s  # 优雅关闭超时
+  
+  # Redis 配置（需求：11.4 - 缓存服务）
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:  # 留空表示无密码
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8  # 连接池最大连接数
+          max-idle: 8    # 连接池最大空闲连接数
+          min-idle: 2    # 连接池最小空闲连接数
+          max-wait: -1ms # 连接池最大阻塞等待时间（-1 表示无限制）
+  
+  # Kafka 配置（可选 - 需求：9.5 - 消息推送）
+  kafka:
+    enabled: false  # 默认禁用，生产环境可启用
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all  # 确保消息可靠性
+      retries: 3
+      batch-size: 16384
+      buffer-memory: 33554432
+      compression-type: gzip
+    consumer:
+      group-id: search-automation-consumer
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      properties:
+        spring.json.trusted.packages: com.zhixiaoyuan.search.domain.model
+    topics:
+      search-results: search.results  # 搜索结果主题
+      search-events: search.events    # 搜索事件主题
+      search-errors: search.errors    # 错误事件主题
+
+# 搜索自动化系统配置
+search:
+  automation:
+    # WebDriver 配置（需求：3.7, 设计特性 1, 3）
+    webDriver:
+      poolSize: 10                          # 对象池大小
+      minIdle: 2                            # 最小空闲实例数
+      maxUsageCount: 100                    # 软重置阈值（设计特性 1）
+      browserType: CHROME                   # 浏览器类型
+      headless: true                        # 无头模式
+      enableStealth: true                   # 启用 Stealth（设计特性 3）
+      enableZombieProcessCleaner: true      # 启用僵尸进程清理（设计特性 3）
+      zombieCleanupIntervalMinutes: 5       # 清理间隔（分钟）
+      zombieThresholdHours: 1               # 僵尸进程判定阈值（小时）
+      pageLoadTimeout: 30s                  # 页面加载超时
+      scriptTimeout: 30s                    # 脚本执行超时
+      implicitWaitTimeout: 0s              # 隐式等待超时
+      # proxyServer: "proxy.example.com:8080"  # 代理服务器（可选）
+      # userDataDir: "/path/to/user-data"      # 用户数据目录（可选）
+      
+      # 对象池配置（设计特性 1, 6）
+      pool:
+        maxUsageCount: 100                  # 最大使用次数（达到后销毁）
+        maxTotalPerKey: 10                  # 每个键的最大实例数
+        maxIdlePerKey: 5                    # 每个键的最大空闲实例数
+        minIdlePerKey: 2                    # 每个键的最小空闲实例数
+        testOnBorrow: true                  # 借用时是否测试对象
+        testOnReturn: true                  # 归还时是否测试对象
+        testWhileIdle: false                # 空闲时是否测试对象
+        blockWhenExhausted: true            # 池满时是否阻塞等待
+        maxWaitMillis: 10000                # 最大等待时间（毫秒）
+        timeBetweenEvictionRunsMillis: 60000  # 空闲对象驱逐线程运行间隔（毫秒）
+        minEvictableIdleTimeMillis: 300000  # 对象在池中空闲的最小时间（毫秒）
+        
+        # 预热配置（设计特性 6 - 连接池预热）
+        enableWarmup: true                  # 是否启用预热
+        warmupCount: 1                      # 默认预热实例数量
+        warmupConfigs:                      # 按使用频率预热不同配置
+          desktop-chrome: 1                 # 预热 3 个桌面 Chrome 实例（最常用）
+#          mobile-chrome: 2                  # 预热 2 个移动 Chrome 实例
+#          tablet-chrome: 1                  # 预热 1 个平板 Chrome 实例
+        
+        # 健康检查配置（设计特性 6 - 定期健康检查）
+        enableHealthCheck: true             # 是否启用定期健康检查
+        healthCheckIntervalMillis: 300000   # 健康检查间隔（毫秒，默认 5 分钟）
+    
+    # 缓存配置（需求：11.4）
+    cache:
+      enabled: true                         # 是否启用缓存
+      ttl: 24h                              # 缓存 TTL
+      redisHost: localhost                  # Redis 主机
+      redisPort: 6379                       # Redis 端口
+      # redisPassword: ""                   # Redis 密码（可选）
+      redisDatabase: 0                      # Redis 数据库索引
+      keyPrefix: "search:"                  # 缓存键前缀
+      
+      # 预测性缓存配置（设计特性 6 - 性能优化）
+      predictive:
+        enabled: true                       # 是否启用预测性缓存
+        maxStatisticsSize: 1000             # 最大统计信息数量（LRU 容量）
+        hotQueryThreshold: 5                # 热门查询阈值（访问次数）
+        preloadTopN: 20                     # 预加载前 N 个热门查询
+        warmupIntervalMinutes: 30           # 预热间隔时间（分钟）
+        warmupCacheTtlHours: 24             # 预热缓存 TTL（小时）
+        warmupOnStartup: false              # 是否在启动时预热
+    
+    # 重试配置（需求：4.3）
+    retry:
+      maxAttempts: 3                        # 最大重试次数
+      initialBackoff: 1s                    # 初始退避延迟
+      backoffMultiplier: 2.0                # 退避倍数
+      maxBackoff: 30s                       # 最大退避延迟
+      jitterFactor: 0.5                     # 抖动因子
+      retryableExceptions:
+        - com.zhixiaoyuan.search.common.exception.SearchTimeoutException
+        - com.zhixiaoyuan.search.common.exception.WebDriverAcquisitionException
+    
+    # 断路器配置（需求：4.5）
+    circuitBreaker:
+      failureRateThreshold: 50              # 失败率阈值（%）
+      slowCallRateThreshold: 50             # 慢调用率阈值（%）
+      slowCallDurationThreshold: 10s        # 慢调用时长阈值
+      slidingWindowSize: 100                # 滑动窗口大小
+      minimumNumberOfCalls: 10              # 最小调用数
+      permittedNumberOfCallsInHalfOpenState: 5  # 半开状态允许调用数
+      waitDurationInOpenState: 60s          # 等待时长（打开到半开）
+      automaticTransitionFromOpenToHalfOpenEnabled: true
+    
+    # 速率限制配置（需求：12.1）
+    rateLimit:
+      enabled: true                         # 是否启用速率限制
+      defaultRequestsPerSecond: 1           # 默认每秒请求数
+      limitRefreshPeriod: 1s                # 限制刷新周期
+      timeoutDuration: 5s                   # 超时等待时长
+      engineLimits:                         # 按引擎的独立限制
+        google: 2
+        bing: 3
+        baidu: 1
+        duckduckgo: 2
+    
+    # 并发配置（需求：10.4）
+    concurrency:
+      corePoolSize: 5                       # 核心线程数
+      maxPoolSize: 20                       # 最大线程数
+      queueCapacity: 100                    # 队列容量
+      keepAliveTime: 60s                    # 线程空闲时间
+      threadNamePrefix: "search-executor-"  # 线程名称前缀
+      maxConcurrentSearches: 10             # 最大并发搜索数
+      taskTimeout: 60s                      # 任务执行超时
+    
+    # 自适应超时配置（设计特性 7 - 可靠性增强）
+    timeout:
+      adaptive: true                        # 是否启用自适应超时
+      minSeconds: 10                        # 最小超时时间（秒）
+      maxSeconds: 60                        # 最大超时时间（秒）
+      defaultSeconds: 30                    # 默认超时时间（秒）
+      safetyFactor: 2.0                     # 安全系数（超时 = EMA * safetyFactor）
+      alpha: 0.3                            # EMA 平滑系数（0 < alpha <= 1）
+      minSamples: 2                        # 最小样本数（样本不足时使用默认值）
+    
+    # 优雅降级与备用引擎配置（设计特性 7 - 可靠性增强）
+    fallback:
+      enabled: true                         # 是否启用降级功能
+      alertThreshold: 10                    # 告警阈值（累计降级次数）
+      engines:                              # 引擎优先级列表
+        google:                             # 主引擎：google
+          - bing                            # 备用引擎 1
+          - duckduckgo                      # 备用引擎 2
+        bing:                               # 主引擎：bing
+          - google                          # 备用引擎 1
+          - duckduckgo                      # 备用引擎 2
+        baidu:                              # 主引擎：baidu
+          - google                          # 备用引擎 1
+          - bing                            # 备用引擎 2
+        duckduckgo:                         # 主引擎：duckduckgo
+          - google                          # 备用引擎 1
+          - bing                            # 备用引擎 2
+    
+    # 验证码处理配置（设计特性 7 - 增强验证码处理）
+    captcha:
+      resolver: manual                      # 验证码解决策略：manual, 2captcha, anti-captcha, auto-switch
+      manualInterventionTimeoutSeconds: 300 # 人工介入超时时间（秒）
+      # twoCaptchaApiKey: ""                # 2Captcha API Key（可选）
+      # antiCaptchaApiKey: ""               # Anti-Captcha API Key（可选）
+      solvingTimeoutSeconds: 120            # 验证码解决超时时间（秒）
+      autoSwitchProxy: true                 # 是否在验证码检测后自动切换代理
+      autoSwitchUserAgent: true             # 是否在验证码检测后自动切换 User-Agent
+      cooldownSeconds: 60                   # 验证码检测后的冷却时间（秒）
+    
+    # 健康检查配置（需求：8.4, 设计特性 4 - 金丝雀监测）
+    healthCheck:
+      enabled: true                         # 是否启用健康检查
+      intervalMinutes: 15                   # 健康检查间隔（分钟）
+      alertThreshold: 3                     # 触发告警的连续失败次数
+      circuitBreakerThreshold: 5            # 触发熔断的连续失败次数
+      benchmarkKeywords:                    # 基准关键词列表
+        - test
+        - example
+        - hello world
+      timeout: 30s                          # 健康检查超时
+    
+    # 代理池配置（需求：12.3）
+    proxy:
+      enabled: false                        # 是否启用代理池
+      rotationStrategy: ROUND_ROBIN         # 轮换策略：ROUND_ROBIN, RANDOM, LEAST_USED
+      maxFailureCount: 3                    # 代理最大失败次数
+      healthCheckInterval: 5m               # 代理健康检查间隔
+      # proxies:                            # 代理列表（可选）
+      #   - host: proxy1.example.com
+      #     port: 8080
+      #     username: user1
+      #     password: pass1
+      #   - host: proxy2.example.com
+      #     port: 8080
+    
+    # Robots.txt 配置（需求：12.4）
+    robotsTxt:
+      enabled: true                         # 是否遵守 robots.txt
+      cacheEnabled: true                    # 是否缓存 robots.txt
+      cacheTtl: 24h                         # 缓存 TTL
+      userAgent: "SearchAutomationBot/1.0"  # User-Agent 标识
+      timeout: 5s                           # 获取 robots.txt 超时
+    
+    # 适配器配置（需求：5.3, 5.4, 5.5）
+    adapter:
+      locatorsConfigPath: "classpath:locators/"  # Locators 配置路径
+      hotReloadEnabled: true                # 是否启用热加载
+      hotReloadInterval: 60s                # 热加载检查间隔
+      defaultEngine: google                 # 默认搜索引擎
+      enabledEngines:                       # 启用的搜索引擎列表
+        - google
+        - bing
+        - baidu
+        - duckduckgo
+      grayscale:                            # 灰度发布配置
+        enabled: false                      # 是否启用灰度
+        # google:
+        #   v1: 80  # V1 版本流量百分比
+        #   v2: 20  # V2 版本流量百分比
+
+# 日志配置（需求：8.2, 8.3 - 结构化日志）
+logging:
+  level:
+    root: INFO
+    com.zhixiaoyuan.search: DEBUG
+    com.zhixiaoyuan.search.infrastructure.driver.ZombieProcessCleaner: INFO
+    com.zhixiaoyuan.search.monitoring: DEBUG
+    org.springframework.web: INFO
+    org.springframework.data.redis: WARN
+    org.apache.kafka: WARN
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  
+  file:
+    name: logs/search-automation.log
+    max-size: 100MB
+    max-history: 30
+    total-size-cap: 3GB
+
+# 管理端点配置（需求：8.4 - 监控和健康检查）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,env,loggers
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true  # 启用 Kubernetes 探针支持
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+        step: 1m  # 指标推送间隔
+    tags:
+      application: ${spring.application.name}
+      environment: ${spring.profiles.active:default}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99
+  
+  health:
+    redis:
+      enabled: true
+    diskspace:
+      enabled: true
+      threshold: 10GB
+  
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
+
+# 服务器配置
+server:
+  port: 8080
+  shutdown: graceful  # 优雅关闭
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+  
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 10
+    connection-timeout: 20s
+    max-connections: 10000
+    accept-count: 100

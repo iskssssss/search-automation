@@ -1,0 +1,46 @@
+# Maven 构建产物
+target/
+*/target/
+
+# IDE 配置
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# 日志文件
+*.log
+logs/
+
+# 测试相关
+.jqwik-database
+
+# Git
+.git/
+.gitignore
+
+# 文档
+*.md
+docs/
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Kubernetes
+k8s/
+
+# 临时文件
+*.tmp
+*.swp
+*~
+
+# macOS
+.DS_Store
+
+# 其他
+FINAL_SUMMARY.md
+REFACTORING_SUMMARY.md

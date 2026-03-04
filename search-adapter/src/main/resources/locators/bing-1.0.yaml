@@ -1,0 +1,27 @@
+version: "1.0"
+engine: "bing"
+selectors:
+  # 搜索结果容器
+  result_container: "li.b_algo"
+  
+  # 标题选择器
+  title: "h2 a"
+  
+  # URL 选择器
+  url: "h2 a[href]"
+  
+  # 描述选择器
+  description: "p, div.b_caption p"
+  
+  # 显示 URL 选择器
+  display_url: "cite"
+  
+  # 广告标识选择器
+  ad_indicator: "span.b_ad, div.sb_adTA"
+  
+  # 位置属性
+  position_attribute: "data-position"
+  
+  # 富文本片段选择器
+  rich_snippet_rating: "span.csrc.sc_rc1"
+  rich_snippet_price: "span.price"

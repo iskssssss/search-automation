@@ -1,0 +1,39 @@
+# 开发环境配置
+# 模块：search-boot
+
+spring:
+  # 开发环境 Redis 配置
+  data:
+    redis:
+      host: 192.168.3.102
+      port: 6379
+      password: redis123456
+      database: 8
+      timeout: 3000ms
+
+search:
+  automation:
+    # 开发环境缓存配置
+    cache:
+      enabled: true
+      defaultTtlSeconds: 3600  # 开发环境：1 小时 TTL（便于测试）
+    
+    webDriver:
+      # 开发环境：更频繁的清理和更短的阈值
+      enableZombieProcessCleaner: true
+      zombieProcessCleanerIntervalMs: 60000  # 1 分钟（开发环境更频繁）
+      zombieProcessThresholdSeconds: 600  # 10 分钟（开发环境更短）
+      
+      # 开发环境：较小的对象池
+      maxUsageCount: 10
+      poolSize: 3
+      
+      enableStealth: false  # 开发环境可以禁用 Stealth 以便调试
+
+# 开发环境：更详细的日志
+logging:
+  level:
+    root: INFO
+    com.zhixiaoyuan.search: DEBUG
+    com.zhixiaoyuan.search.infrastructure.driver.ZombieProcessCleaner: DEBUG
+    org.springframework.scheduling: DEBUG

@@ -1,0 +1,28 @@
+version: "2.0"
+engine: "google"
+selectors:
+  # 搜索结果容器（更新的选择器）
+  result_container: "div[data-sokoban-container]"
+  
+  # 标题选择器
+  title: "h3.LC20lb"
+  
+  # URL 选择器
+  url: "a[jsname='UWckNb']"
+  
+  # 描述选择器
+  description: "div.VwiC3b, span.aCOpRe"
+  
+  # 显示 URL 选择器
+  display_url: "cite.iUh30, cite.qLRx3b"
+  
+  # 广告标识选择器
+  ad_indicator: "span.V0MxL, div.uEierd"
+  
+  # 位置属性
+  position_attribute: "data-position"
+  
+  # 富文本片段选择器
+  rich_snippet_rating: "span.z3HNkc, div.fG8Fp"
+  rich_snippet_price: "span.a8Pemb"
+  rich_snippet_date: "span.MUxGbd"

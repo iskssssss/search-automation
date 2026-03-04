@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/search-adapter/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-adapter/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-api/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-api/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-application/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-application/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-boot/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-boot/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-common/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-common/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-domain/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-domain/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-infrastructure/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-infrastructure/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-monitoring/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/search-monitoring/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
+  </component>
+</project>

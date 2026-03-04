@@ -1,0 +1,28 @@
+version: "1.0"
+engine: "baidu"
+selectors:
+  # 搜索结果容器
+  result_container: "div.result, div.c-container"
+  
+  # 标题选择器
+  title: "h3 a, h3.t a"
+  
+  # URL 选择器
+  url: "h3 a[href], h3.t a[href]"
+  
+  # 描述选择器
+  description: "div.c-abstract, div.c-span-last"
+  
+  # 显示 URL 选择器
+  display_url: "span.c-showurl, cite"
+  
+  # 广告标识选择器
+  ad_indicator: "span.c-color-gray2:contains('广告'), div.ec_tuiguang_pplink, span:contains('广告')"
+  
+  # 位置属性
+  position_attribute: "data-index"
+  
+  # 富文本片段选择器
+  rich_snippet_rating: "span.c-rating"
+  rich_snippet_price: "span.c-price"
+  rich_snippet_date: "span.c-color-gray"
