@@ -22,44 +22,60 @@ public class CacheKeyGenerator {
     
     private static final String SEARCH_RESULT_PREFIX = "search:result";
     private static final String SEARCH_QUERY_PREFIX = "search:query";
-    
+    private static final String STATS_KEY_PREFIX = "search:stats";
+
     /**
      * 为搜索结果生成缓存键
      * 
-     * 格式：search:result:{engine}:{keyword_hash}:{params_hash}
+     * 格式：search:result:{engine}:{keyword_hash}
      * 
      * @param engine 搜索引擎名称
-     * @param query 搜索查询
+     * @param keyword 关键词
      * @return 缓存键
      */
-    public static String forSearchResult(String engine, SearchQuery query) {
-        String keywordHash = hashString(query.keyword());
-        String paramsHash = hashSearchParams(query);
-        
+    public static String forSearchResult(String engine, String keyword) {
+        String keywordHash = hashString(keyword);
+
         return String.join(":",
             SEARCH_RESULT_PREFIX,
             engine,
-            keywordHash,
-            paramsHash
+            keywordHash
         );
     }
     
     /**
      * 为搜索查询生成缓存键
-     * 
-     * 格式：search:query:{engine}:{keyword}
-     * 
+     * <p>
+     * 格式：search:query:{engine}:{keyword_hash}
+     *
      * @param engine 搜索引擎名称
-     * @param keyword 搜索关键词
+     * @param keyword 关键词
      * @return 缓存键
      */
     public static String forSearchQuery(String engine, String keyword) {
         String keywordHash = hashString(keyword);
-        
+
         return String.join(":",
-            SEARCH_QUERY_PREFIX,
-            engine,
-            keywordHash
+                SEARCH_QUERY_PREFIX,
+                engine,
+                keywordHash
+        );
+    }
+
+    /**
+     * 生成统计信息缓存键
+     *
+     * @param engine 引擎
+     * @param keyword 关键词
+     * @return 缓存键
+     */
+    public static String buildStatsKey(String engine, String keyword) {
+        String keywordHash = hashString(keyword);
+
+        return String.join(":",
+                STATS_KEY_PREFIX,
+                engine,
+                keywordHash
         );
     }
     

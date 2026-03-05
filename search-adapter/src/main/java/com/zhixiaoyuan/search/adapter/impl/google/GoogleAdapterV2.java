@@ -1,4 +1,4 @@
-package com.zhixiaoyuan.search.adapter.google;
+package com.zhixiaoyuan.search.adapter.impl.google;
 
 import com.zhixiaoyuan.search.adapter.config.EngineLocators;
 import com.zhixiaoyuan.search.adapter.config.LocatorConfigLoader;

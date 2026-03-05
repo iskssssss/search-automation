@@ -1,11 +1,10 @@
-package com.zhixiaoyuan.search.adapter.google;
+package com.zhixiaoyuan.search.adapter.impl.baidu;
 
 import com.zhixiaoyuan.search.adapter.config.EngineLocators;
 import com.zhixiaoyuan.search.adapter.config.LocatorConfigLoader;
 import com.zhixiaoyuan.search.adapter.parser.ResultParser;
 import com.zhixiaoyuan.search.common.exception.CaptchaDetectedException;
 import com.zhixiaoyuan.search.common.exception.SearchTimeoutException;
-import com.zhixiaoyuan.search.domain.adapter.CaptchaDetector;
 import com.zhixiaoyuan.search.domain.adapter.SearchEngineAdapter;
 import com.zhixiaoyuan.search.domain.driver.BrowserDriver;
 import com.zhixiaoyuan.search.domain.driver.WebElement;
@@ -24,32 +23,37 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Google 搜索适配器 V1
+ * 百度搜索适配器
  * 
- * 实现 Google 搜索引擎的自动化操作，包括：
+ * 实现百度搜索引擎的自动化操作，包括：
  * 1. 构建搜索请求 URL（参数映射）
  * 2. 执行搜索操作（导航、等待、解析）
  * 3. 检测验证码
- * 4. 处理弹窗（Cookie 同意框）
- * 5. 提供精确的验证码类型检测（实现 CaptchaDetector 接口）
+ * 4. 处理弹窗（Cookie 同意框、登录提示）
  * 
  * 模块：search-adapter
- * 需求：1.1, 1.2, 4.4, 6.3, 7.3
+ * 需求：1.2
  */
-@Component("googleAdapterV1")
-public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
+@Component("baiduAdapter")
+public class BaiduAdapter implements SearchEngineAdapter {
 
-    private static final Logger logger = LoggerFactory.getLogger(GoogleAdapterV1.class);
+    private static final Logger logger = LoggerFactory.getLogger(BaiduAdapter.class);
     
-    private static final String ENGINE_NAME = "google";
+    private static final String ENGINE_NAME = "baidu";
     private static final String VERSION = "1.0";
-    private static final String BASE_URL = "https://www.google.com/search";
+    private static final String BASE_URL = "https://www.baidu.com/s";
     
     // 验证码检测选择器
-    private static final String CAPTCHA_SELECTOR = "form#captcha-form, div#recaptcha";
+    private static final String CAPTCHA_SELECTOR = "form#form1, div.vcode, input#verifyCode, div.pass-verifyCode";
     
     // Cookie 同意框选择器
-    private static final String COOKIE_CONSENT_SELECTOR = "button#L2AGLb, button[aria-label*='Accept'], button:contains('Accept all')";
+    private static final String COOKIE_CONSENT_SELECTOR = "button.btn-accept, a.btn-accept, div.privacy-btn";
+    
+    // 登录提示框选择器
+    private static final String LOGIN_POPUP_SELECTOR = "div.pass-pop-close, a.pass-pop-close, span.pass-pop-close";
+    
+    // 搜索结果容器选择器
+    private static final String RESULT_CONTAINER_SELECTOR = "div.result, div.c-container";
     
     private final LocatorConfigLoader locatorConfigLoader;
     private final ResultParser resultParser;
@@ -57,7 +61,7 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
     /**
      * 构造函数：注入依赖
      */
-    public GoogleAdapterV1(LocatorConfigLoader locatorConfigLoader, ResultParser resultParser) {
+    public BaiduAdapter(LocatorConfigLoader locatorConfigLoader, ResultParser resultParser) {
         this.locatorConfigLoader = locatorConfigLoader;
         this.resultParser = resultParser;
     }
@@ -76,59 +80,52 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
      * 构建搜索请求 URL
      * 
      * 参数映射：
-     * - keyword -> q
-     * - maxResults -> num
-     * - language -> hl
-     * - region -> gl
-     * - timeRange -> tbs
-     * - safeSearch -> safe
+     * - keyword -> wd
+     * - maxResults -> rn
+     * - page -> pn（百度使用 pn 参数表示起始位置）
+     * - language -> ie（输入编码）
+     * - timeRange -> gpc（时间范围过滤）
+     * - safeSearch -> safe（安全搜索）
      * 
      * @param query 搜索查询对象
      * @return 完整的搜索 URL
      */
     @Override
     public String buildRequestUrl(SearchQuery query) {
-        logger.debug("构建 Google 搜索 URL，关键词: {}", query.keyword());
+        logger.debug("构建百度搜索 URL，关键词: {}", query.keyword());
         
         StringBuilder url = new StringBuilder(BASE_URL);
-        url.append("?q=").append(encodeUrl(query.keyword()));
+        url.append("?wd=").append(encodeUrl(query.keyword()));
         
-        // 映射 maxResults -> num
+        // 映射 maxResults -> rn
         if (query.maxResults() != null) {
-            url.append("&num=").append(query.maxResults());
+            url.append("&rn=").append(query.maxResults());
         }
         
-        // 映射 page -> start（Google 使用 start 参数表示起始位置）
+        // 映射 page -> pn（百度使用 pn 参数表示起始位置，从 0 开始）
         if (query.page() != null && query.page() > 1) {
-            int start = (query.page() - 1) * (query.maxResults() != null ? query.maxResults() : 10);
-            url.append("&start=").append(start);
+            int pn = (query.page() - 1) * (query.maxResults() != null ? query.maxResults() : 10);
+            url.append("&pn=").append(pn);
         }
         
-        // 映射 language -> hl
-        if (query.language() != null && !query.language().isEmpty()) {
-            url.append("&hl=").append(query.language());
-        }
+        // 映射 language -> ie（输入编码，默认 utf-8）
+        url.append("&ie=utf-8");
         
-        // 映射 region -> gl
-        if (query.region() != null && !query.region().isEmpty()) {
-            url.append("&gl=").append(query.region());
-        }
-        
-        // 映射 timeRange -> tbs
+        // 映射 timeRange -> gpc（时间范围过滤）
         if (query.timeRange() != null) {
-            String tbsValue = mapTimeRangeToTbs(query.timeRange());
-            if (tbsValue != null) {
-                url.append("&tbs=").append(tbsValue);
+            String gpcValue = mapTimeRangeToGpc(query.timeRange());
+            if (gpcValue != null) {
+                url.append("&gpc=").append(gpcValue);
             }
         }
         
         // 映射 safeSearch -> safe
         if (query.safeSearch() != null && query.safeSearch()) {
-            url.append("&safe=active");
+            url.append("&safe=1");
         }
         
         String finalUrl = url.toString();
-        logger.info("Google 搜索 URL 构建完成: {}", finalUrl);
+        logger.info("百度搜索 URL 构建完成: {}", finalUrl);
         return finalUrl;
     }
 
@@ -137,7 +134,7 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
      * 
      * 流程：
      * 1. 导航到搜索 URL
-     * 2. 处理 Cookie 同意框
+     * 2. 处理弹窗（Cookie 同意框、登录提示）
      * 3. 检测验证码
      * 4. 等待搜索结果加载
      * 5. 解析搜索结果
@@ -148,7 +145,7 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
      */
     @Override
     public List<SearchResult> executeSearch(BrowserDriver driver, SearchQuery query) {
-        logger.info("开始执行 Google 搜索，关键词: {}, 版本: {}", query.keyword(), VERSION);
+        logger.info("开始执行百度搜索，关键词: {}, 版本: {}", query.keyword(), VERSION);
         
         try {
             // 阶段 1：导航到搜索 URL
@@ -156,7 +153,7 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
             logger.debug("导航到 URL: {}", searchUrl);
             driver.navigate(searchUrl);
             
-            // 阶段 2：处理 Cookie 同意框
+            // 阶段 2：处理弹窗
             handlePopups(driver);
             
             // 阶段 3：检测验证码
@@ -180,14 +177,14 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
                 driver, locators, query.keyword(), ENGINE_NAME
             );
             
-            logger.info("Google 搜索完成，提取到 {} 个结果", results.size());
+            logger.info("百度搜索完成，提取到 {} 个结果", results.size());
             return results;
             
         } catch (CaptchaDetectedException e) {
             // 验证码异常直接抛出
             throw e;
         } catch (Exception e) {
-            logger.error("执行 Google 搜索时出错: {}", e.getMessage(), e);
+            logger.error("执行百度搜索时出错: {}", e.getMessage(), e);
             throw new SearchTimeoutException(
                 SearchTimeoutException.TimeoutType.SEARCH_EXECUTION,
                 query.timeout().getSeconds()
@@ -199,8 +196,10 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
      * 检测是否出现验证码
      * 
      * 检测策略：
-     * 1. 查找验证码表单元素（form#captcha-form）
-     * 2. 查找 reCAPTCHA 元素（div#recaptcha）
+     * 1. 查找验证码表单元素（form#form1, div.vcode）
+     * 2. 查找验证码输入框（input#verifyCode）
+     * 3. 检查 URL 是否包含验证码关键词
+     * 4. 检查页面内容是否包含验证码提示文本
      * 
      * @param driver BrowserDriver 实例
      * @return true 如果检测到验证码
@@ -210,18 +209,29 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
         try {
             logger.debug("检测验证码...");
             
-            // 查找验证码元素
+            // 策略 1：查找验证码元素
             List<WebElement> captchaElements = driver.findElements(Locator.css(CAPTCHA_SELECTOR));
-            
             if (!captchaElements.isEmpty()) {
                 logger.warn("检测到验证码元素");
                 return true;
             }
             
-            // 检查页面标题是否包含验证码关键词
+            // 策略 2：检查 URL 是否包含验证码关键词
             String currentUrl = driver.getCurrentUrl();
-            if (currentUrl.contains("sorry/index") || currentUrl.contains("captcha")) {
+            if (currentUrl.contains("verify") || 
+                currentUrl.contains("captcha") ||
+                currentUrl.contains("vcode")) {
                 logger.warn("URL 包含验证码关键词: {}", currentUrl);
+                return true;
+            }
+            
+            // 策略 3：检查页面内容是否包含验证码提示文本
+            String pageSource = driver.getPageSource();
+            if (pageSource.contains("请输入验证码") ||
+                pageSource.contains("验证码") ||
+                pageSource.contains("安全验证") ||
+                pageSource.contains("verifyCode")) {
+                logger.warn("页面内容包含验证码提示文本");
                 return true;
             }
             
@@ -233,78 +243,31 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
             return false;
         }
     }
-    
-    /**
-     * 检测验证码类型（实现 CaptchaDetector 接口）
-     * 
-     * Google 主要使用 reCAPTCHA v2 和 v3
-     * 
-     * @param driver BrowserDriver 实例
-     * @return 验证码类型代码（如 "recaptcha_v2", "recaptcha_v3"）
-     */
-    @Override
-    public String detectCaptchaType(BrowserDriver driver) {
-        try {
-            String pageSource = driver.getPageSource();
-            String currentUrl = driver.getCurrentUrl();
-            
-            // 检测 reCAPTCHA v3（无感验证）
-            if (pageSource.contains("recaptcha/api.js") || 
-                pageSource.contains("recaptcha/enterprise.js") ||
-                pageSource.contains("grecaptcha.execute")) {
-                logger.debug("Google 使用 reCAPTCHA v3");
-                return "recaptcha_v3";
-            }
-            
-            // 检测 reCAPTCHA v2（图片选择）
-            if (pageSource.contains("g-recaptcha") || 
-                pageSource.contains("recaptcha/api2") ||
-                pageSource.contains("recaptcha/anchor") ||
-                currentUrl.contains("sorry/index")) {
-                logger.debug("Google 使用 reCAPTCHA v2");
-                return "recaptcha_v2";
-            }
-            
-            // 默认返回 reCAPTCHA v2（Google 最常用）
-            logger.debug("无法确定 Google 验证码类型，默认为 reCAPTCHA v2");
-            return "recaptcha_v2";
-            
-        } catch (Exception e) {
-            logger.warn("检测 Google 验证码类型时出错: {}", e.getMessage());
-            return "recaptcha_v2";
-        }
-    }
 
     /**
-     * 处理弹窗（Cookie 同意框）
+     * 处理弹窗（Cookie 同意框、登录提示）
      * 
      * 处理策略：
-     * 1. 查找 Cookie 同意按钮
-     * 2. 如果找到，点击按钮
-     * 3. 等待弹窗消失
+     * 1. 等待弹窗出现
+     * 2. 处理 Cookie 同意框
+     * 3. 处理登录提示框
      * 
      * @param driver BrowserDriver 实例
      */
     public void handlePopups(BrowserDriver driver) {
         try {
-            logger.debug("处理 Cookie 同意框...");
+            logger.debug("处理弹窗...");
             
-            // 等待一小段时间让弹窗出现
-            Thread.sleep(1000);
+            // 等待弹窗出现
+            Thread.sleep(500);
             
-            // 查找 Cookie 同意按钮
-            List<WebElement> consentButtons = driver.findElements(Locator.css(COOKIE_CONSENT_SELECTOR));
+            // 处理 Cookie 同意框
+            handleCookieConsent(driver);
             
-            if (!consentButtons.isEmpty()) {
-                logger.info("找到 Cookie 同意按钮，点击...");
-                consentButtons.get(0).click();
-                
-                // 等待弹窗消失
-                Thread.sleep(500);
-                logger.info("Cookie 同意框已处理");
-            } else {
-                logger.debug("未找到 Cookie 同意框");
-            }
+            // 处理登录提示框
+            handleLoginPopup(driver);
+            
+            logger.debug("弹窗处理完成");
             
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -312,6 +275,66 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
         } catch (Exception e) {
             logger.debug("处理弹窗时出错: {}", e.getMessage());
             // 弹窗处理失败不影响主流程
+        }
+    }
+
+    /**
+     * 处理 Cookie 同意框
+     */
+    private void handleCookieConsent(BrowserDriver driver) {
+        try {
+            List<WebElement> consentButtons = driver.findElements(Locator.css(COOKIE_CONSENT_SELECTOR));
+            
+            if (!consentButtons.isEmpty()) {
+                logger.info("找到 Cookie 同意按钮，点击...");
+                
+                for (WebElement button : consentButtons) {
+                    try {
+                        if (button.isDisplayed()) {
+                            button.click();
+                            logger.info("成功点击 Cookie 同意按钮");
+                            Thread.sleep(500);
+                            break;
+                        }
+                    } catch (Exception e) {
+                        logger.debug("点击按钮失败，尝试下一个: {}", e.getMessage());
+                    }
+                }
+            } else {
+                logger.debug("未找到 Cookie 同意框");
+            }
+        } catch (Exception e) {
+            logger.debug("处理 Cookie 同意框时出错: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 处理登录提示框
+     */
+    private void handleLoginPopup(BrowserDriver driver) {
+        try {
+            List<WebElement> closeButtons = driver.findElements(Locator.css(LOGIN_POPUP_SELECTOR));
+            
+            if (!closeButtons.isEmpty()) {
+                logger.info("找到登录提示框关闭按钮，点击...");
+                
+                for (WebElement button : closeButtons) {
+                    try {
+                        if (button.isDisplayed()) {
+                            button.click();
+                            logger.info("成功关闭登录提示框");
+                            Thread.sleep(500);
+                            break;
+                        }
+                    } catch (Exception e) {
+                        logger.debug("点击关闭按钮失败，尝试下一个: {}", e.getMessage());
+                    }
+                }
+            } else {
+                logger.debug("未找到登录提示框");
+            }
+        } catch (Exception e) {
+            logger.debug("处理登录提示框时出错: {}", e.getMessage());
         }
     }
 
@@ -331,7 +354,7 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
             
             // 等待结果容器出现
             driver.waitFor(
-                WaitCondition.elementPresent(Locator.css("div.g, div[data-sokoban-container]")),
+                WaitCondition.elementPresent(Locator.css(RESULT_CONTAINER_SELECTOR)),
                 timeout.getSeconds()
             );
             
@@ -367,23 +390,23 @@ public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
     }
 
     /**
-     * 映射时间范围到 Google tbs 参数
+     * 映射时间范围到百度 gpc 参数
      * 
      * 映射规则：
-     * - PAST_HOUR -> qdr:h
-     * - PAST_24H -> qdr:d
-     * - PAST_WEEK -> qdr:w
-     * - PAST_MONTH -> qdr:m
-     * - PAST_YEAR -> qdr:y
-     * - ANY -> null（不添加 tbs 参数）
+     * - PAST_HOUR -> stf=1（1小时内）
+     * - PAST_24H -> stf=2（1天内）
+     * - PAST_WEEK -> stf=4（1周内）
+     * - PAST_MONTH -> stf=8（1月内）
+     * - PAST_YEAR -> stf=16（1年内）
+     * - ANY -> null（不添加 gpc 参数）
      */
-    private String mapTimeRangeToTbs(com.zhixiaoyuan.search.common.enums.TimeRange timeRange) {
+    private String mapTimeRangeToGpc(com.zhixiaoyuan.search.common.enums.TimeRange timeRange) {
         return switch (timeRange) {
-            case PAST_HOUR -> "qdr:h";
-            case PAST_24H -> "qdr:d";
-            case PAST_WEEK -> "qdr:w";
-            case PAST_MONTH -> "qdr:m";
-            case PAST_YEAR -> "qdr:y";
+            case PAST_HOUR -> "stf=1";
+            case PAST_24H -> "stf=2";
+            case PAST_WEEK -> "stf=4";
+            case PAST_MONTH -> "stf=8";
+            case PAST_YEAR -> "stf=16";
             case ANY -> null;
         };
     }

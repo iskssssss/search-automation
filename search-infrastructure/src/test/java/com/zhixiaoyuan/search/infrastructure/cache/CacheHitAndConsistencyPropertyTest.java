@@ -57,7 +57,7 @@ class CacheHitAndConsistencyPropertyTest {
 
     private static GenericContainer<?> redisContainer;
     private RedisCacheService cacheService;
-    private RedisTemplate<String, Object> redisTemplate;
+    private RedisTemplate<String, String> redisTemplate;
     private LettuceConnectionFactory connectionFactory;
 
     @BeforeTry

@@ -1,10 +1,11 @@
-package com.zhixiaoyuan.search.adapter.bing;
+package com.zhixiaoyuan.search.adapter.impl.google;
 
 import com.zhixiaoyuan.search.adapter.config.EngineLocators;
 import com.zhixiaoyuan.search.adapter.config.LocatorConfigLoader;
 import com.zhixiaoyuan.search.adapter.parser.ResultParser;
 import com.zhixiaoyuan.search.common.exception.CaptchaDetectedException;
 import com.zhixiaoyuan.search.common.exception.SearchTimeoutException;
+import com.zhixiaoyuan.search.domain.adapter.CaptchaDetector;
 import com.zhixiaoyuan.search.domain.adapter.SearchEngineAdapter;
 import com.zhixiaoyuan.search.domain.driver.BrowserDriver;
 import com.zhixiaoyuan.search.domain.driver.WebElement;
@@ -23,34 +24,32 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Bing 搜索适配器
+ * Google 搜索适配器 V1
  * 
- * 实现 Bing 搜索引擎的自动化操作，包括：
+ * 实现 Google 搜索引擎的自动化操作，包括：
  * 1. 构建搜索请求 URL（参数映射）
  * 2. 执行搜索操作（导航、等待、解析）
  * 3. 检测验证码
  * 4. 处理弹窗（Cookie 同意框）
+ * 5. 提供精确的验证码类型检测（实现 CaptchaDetector 接口）
  * 
  * 模块：search-adapter
- * 需求：1.2
+ * 需求：1.1, 1.2, 4.4, 6.3, 7.3
  */
-@Component("bingAdapter")
-public class BingAdapter implements SearchEngineAdapter {
+@Component("googleAdapterV1")
+public class GoogleAdapterV1 implements SearchEngineAdapter, CaptchaDetector {
 
-    private static final Logger logger = LoggerFactory.getLogger(BingAdapter.class);
+    private static final Logger logger = LoggerFactory.getLogger(GoogleAdapterV1.class);
     
-    private static final String ENGINE_NAME = "bing";
+    private static final String ENGINE_NAME = "google";
     private static final String VERSION = "1.0";
-    private static final String BASE_URL = "https://www.bing.com/search";
+    private static final String BASE_URL = "https://www.google.com/search";
     
     // 验证码检测选择器
-    private static final String CAPTCHA_SELECTOR = "form#captchaForm, div#enforcementFrame, iframe[src*='funcaptcha']";
+    private static final String CAPTCHA_SELECTOR = "form#captcha-form, div#recaptcha";
     
     // Cookie 同意框选择器
-    private static final String COOKIE_CONSENT_SELECTOR = "button#bnp_btn_accept, button[id*='accept'], div#bnp_container button";
-    
-    // 搜索结果容器选择器
-    private static final String RESULT_CONTAINER_SELECTOR = "li.b_algo, ol#b_results li";
+    private static final String COOKIE_CONSENT_SELECTOR = "button#L2AGLb, button[aria-label*='Accept'], button:contains('Accept all')";
     
     private final LocatorConfigLoader locatorConfigLoader;
     private final ResultParser resultParser;
@@ -58,7 +57,7 @@ public class BingAdapter implements SearchEngineAdapter {
     /**
      * 构造函数：注入依赖
      */
-    public BingAdapter(LocatorConfigLoader locatorConfigLoader, ResultParser resultParser) {
+    public GoogleAdapterV1(LocatorConfigLoader locatorConfigLoader, ResultParser resultParser) {
         this.locatorConfigLoader = locatorConfigLoader;
         this.resultParser = resultParser;
     }
@@ -78,59 +77,58 @@ public class BingAdapter implements SearchEngineAdapter {
      * 
      * 参数映射：
      * - keyword -> q
-     * - maxResults -> count
-     * - page -> first（Bing 使用 first 参数表示起始位置）
-     * - language -> setlang
-     * - region -> cc（country code）
-     * - timeRange -> filters
-     * - safeSearch -> adlt
+     * - maxResults -> num
+     * - language -> hl
+     * - region -> gl
+     * - timeRange -> tbs
+     * - safeSearch -> safe
      * 
      * @param query 搜索查询对象
      * @return 完整的搜索 URL
      */
     @Override
     public String buildRequestUrl(SearchQuery query) {
-        logger.debug("构建 Bing 搜索 URL，关键词: {}", query.keyword());
+        logger.debug("构建 Google 搜索 URL，关键词: {}", query.keyword());
         
         StringBuilder url = new StringBuilder(BASE_URL);
         url.append("?q=").append(encodeUrl(query.keyword()));
         
-        // 映射 maxResults -> count
+        // 映射 maxResults -> num
         if (query.maxResults() != null) {
-            url.append("&count=").append(query.maxResults());
+            url.append("&num=").append(query.maxResults());
         }
         
-        // 映射 page -> first（Bing 使用 first 参数表示起始位置）
+        // 映射 page -> start（Google 使用 start 参数表示起始位置）
         if (query.page() != null && query.page() > 1) {
-            int first = (query.page() - 1) * (query.maxResults() != null ? query.maxResults() : 10) + 1;
-            url.append("&first=").append(first);
+            int start = (query.page() - 1) * (query.maxResults() != null ? query.maxResults() : 10);
+            url.append("&start=").append(start);
         }
         
-        // 映射 language -> setlang
+        // 映射 language -> hl
         if (query.language() != null && !query.language().isEmpty()) {
-            url.append("&setlang=").append(query.language());
+            url.append("&hl=").append(query.language());
         }
         
-        // 映射 region -> cc
+        // 映射 region -> gl
         if (query.region() != null && !query.region().isEmpty()) {
-            url.append("&cc=").append(query.region());
+            url.append("&gl=").append(query.region());
         }
         
-        // 映射 timeRange -> filters
+        // 映射 timeRange -> tbs
         if (query.timeRange() != null) {
-            String filterValue = mapTimeRangeToFilter(query.timeRange());
-            if (filterValue != null) {
-                url.append("&filters=").append(filterValue);
+            String tbsValue = mapTimeRangeToTbs(query.timeRange());
+            if (tbsValue != null) {
+                url.append("&tbs=").append(tbsValue);
             }
         }
         
-        // 映射 safeSearch -> adlt
+        // 映射 safeSearch -> safe
         if (query.safeSearch() != null && query.safeSearch()) {
-            url.append("&adlt=strict");
+            url.append("&safe=active");
         }
         
         String finalUrl = url.toString();
-        logger.info("Bing 搜索 URL 构建完成: {}", finalUrl);
+        logger.info("Google 搜索 URL 构建完成: {}", finalUrl);
         return finalUrl;
     }
 
@@ -150,7 +148,7 @@ public class BingAdapter implements SearchEngineAdapter {
      */
     @Override
     public List<SearchResult> executeSearch(BrowserDriver driver, SearchQuery query) {
-        logger.info("开始执行 Bing 搜索，关键词: {}, 版本: {}", query.keyword(), VERSION);
+        logger.info("开始执行 Google 搜索，关键词: {}, 版本: {}", query.keyword(), VERSION);
         
         try {
             // 阶段 1：导航到搜索 URL
@@ -182,14 +180,14 @@ public class BingAdapter implements SearchEngineAdapter {
                 driver, locators, query.keyword(), ENGINE_NAME
             );
             
-            logger.info("Bing 搜索完成，提取到 {} 个结果", results.size());
+            logger.info("Google 搜索完成，提取到 {} 个结果", results.size());
             return results;
             
         } catch (CaptchaDetectedException e) {
             // 验证码异常直接抛出
             throw e;
         } catch (Exception e) {
-            logger.error("执行 Bing 搜索时出错: {}", e.getMessage(), e);
+            logger.error("执行 Google 搜索时出错: {}", e.getMessage(), e);
             throw new SearchTimeoutException(
                 SearchTimeoutException.TimeoutType.SEARCH_EXECUTION,
                 query.timeout().getSeconds()
@@ -201,10 +199,8 @@ public class BingAdapter implements SearchEngineAdapter {
      * 检测是否出现验证码
      * 
      * 检测策略：
-     * 1. 查找验证码表单元素（form#captchaForm）
-     * 2. 查找 FunCaptcha iframe（iframe[src*='funcaptcha']）
-     * 3. 检查 URL 是否包含验证码关键词
-     * 4. 检查页面内容是否包含验证码提示文本
+     * 1. 查找验证码表单元素（form#captcha-form）
+     * 2. 查找 reCAPTCHA 元素（div#recaptcha）
      * 
      * @param driver BrowserDriver 实例
      * @return true 如果检测到验证码
@@ -214,29 +210,18 @@ public class BingAdapter implements SearchEngineAdapter {
         try {
             logger.debug("检测验证码...");
             
-            // 策略 1：查找验证码元素
+            // 查找验证码元素
             List<WebElement> captchaElements = driver.findElements(Locator.css(CAPTCHA_SELECTOR));
+            
             if (!captchaElements.isEmpty()) {
                 logger.warn("检测到验证码元素");
                 return true;
             }
             
-            // 策略 2：检查 URL 是否包含验证码关键词
+            // 检查页面标题是否包含验证码关键词
             String currentUrl = driver.getCurrentUrl();
-            if (currentUrl.contains("captcha") || 
-                currentUrl.contains("challenge") ||
-                currentUrl.contains("verify")) {
+            if (currentUrl.contains("sorry/index") || currentUrl.contains("captcha")) {
                 logger.warn("URL 包含验证码关键词: {}", currentUrl);
-                return true;
-            }
-            
-            // 策略 3：检查页面内容是否包含验证码提示文本
-            String pageSource = driver.getPageSource();
-            if (pageSource.contains("To continue, please type the characters") ||
-                pageSource.contains("Security Check") ||
-                pageSource.contains("验证码") ||
-                pageSource.contains("安全检查")) {
-                logger.warn("页面内容包含验证码提示文本");
                 return true;
             }
             
@@ -248,15 +233,55 @@ public class BingAdapter implements SearchEngineAdapter {
             return false;
         }
     }
+    
+    /**
+     * 检测验证码类型（实现 CaptchaDetector 接口）
+     * 
+     * Google 主要使用 reCAPTCHA v2 和 v3
+     * 
+     * @param driver BrowserDriver 实例
+     * @return 验证码类型代码（如 "recaptcha_v2", "recaptcha_v3"）
+     */
+    @Override
+    public String detectCaptchaType(BrowserDriver driver) {
+        try {
+            String pageSource = driver.getPageSource();
+            String currentUrl = driver.getCurrentUrl();
+            
+            // 检测 reCAPTCHA v3（无感验证）
+            if (pageSource.contains("recaptcha/api.js") || 
+                pageSource.contains("recaptcha/enterprise.js") ||
+                pageSource.contains("grecaptcha.execute")) {
+                logger.debug("Google 使用 reCAPTCHA v3");
+                return "recaptcha_v3";
+            }
+            
+            // 检测 reCAPTCHA v2（图片选择）
+            if (pageSource.contains("g-recaptcha") || 
+                pageSource.contains("recaptcha/api2") ||
+                pageSource.contains("recaptcha/anchor") ||
+                currentUrl.contains("sorry/index")) {
+                logger.debug("Google 使用 reCAPTCHA v2");
+                return "recaptcha_v2";
+            }
+            
+            // 默认返回 reCAPTCHA v2（Google 最常用）
+            logger.debug("无法确定 Google 验证码类型，默认为 reCAPTCHA v2");
+            return "recaptcha_v2";
+            
+        } catch (Exception e) {
+            logger.warn("检测 Google 验证码类型时出错: {}", e.getMessage());
+            return "recaptcha_v2";
+        }
+    }
 
     /**
      * 处理弹窗（Cookie 同意框）
      * 
      * 处理策略：
-     * 1. 等待弹窗出现
-     * 2. 查找 Cookie 同意按钮
-     * 3. 如果找到，点击按钮
-     * 4. 等待弹窗消失
+     * 1. 查找 Cookie 同意按钮
+     * 2. 如果找到，点击按钮
+     * 3. 等待弹窗消失
      * 
      * @param driver BrowserDriver 实例
      */
@@ -264,32 +289,19 @@ public class BingAdapter implements SearchEngineAdapter {
         try {
             logger.debug("处理 Cookie 同意框...");
             
-            // 等待弹窗出现
-            Thread.sleep(1500);
+            // 等待一小段时间让弹窗出现
+            Thread.sleep(1000);
             
             // 查找 Cookie 同意按钮
             List<WebElement> consentButtons = driver.findElements(Locator.css(COOKIE_CONSENT_SELECTOR));
             
             if (!consentButtons.isEmpty()) {
                 logger.info("找到 Cookie 同意按钮，点击...");
-                
-                // 尝试点击第一个可见的按钮
-                for (WebElement button : consentButtons) {
-                    try {
-                        if (button.isDisplayed()) {
-                            button.click();
-                            logger.info("成功点击 Cookie 同意按钮");
-                            break;
-                        }
-                    } catch (Exception e) {
-                        logger.debug("点击按钮失败，尝试下一个: {}", e.getMessage());
-                    }
-                }
+                consentButtons.get(0).click();
                 
                 // 等待弹窗消失
-                Thread.sleep(800);
+                Thread.sleep(500);
                 logger.info("Cookie 同意框已处理");
-                
             } else {
                 logger.debug("未找到 Cookie 同意框");
             }
@@ -319,7 +331,7 @@ public class BingAdapter implements SearchEngineAdapter {
             
             // 等待结果容器出现
             driver.waitFor(
-                WaitCondition.elementPresent(Locator.css(RESULT_CONTAINER_SELECTOR)),
+                WaitCondition.elementPresent(Locator.css("div.g, div[data-sokoban-container]")),
                 timeout.getSeconds()
             );
             
@@ -355,23 +367,23 @@ public class BingAdapter implements SearchEngineAdapter {
     }
 
     /**
-     * 映射时间范围到 Bing filters 参数
+     * 映射时间范围到 Google tbs 参数
      * 
      * 映射规则：
-     * - PAST_HOUR -> ex1:"ez1"
-     * - PAST_24H -> ex1:"ez2"
-     * - PAST_WEEK -> ex1:"ez3"
-     * - PAST_MONTH -> ex1:"ez4"
-     * - PAST_YEAR -> ex1:"ez5"
-     * - ANY -> null（不添加 filters 参数）
+     * - PAST_HOUR -> qdr:h
+     * - PAST_24H -> qdr:d
+     * - PAST_WEEK -> qdr:w
+     * - PAST_MONTH -> qdr:m
+     * - PAST_YEAR -> qdr:y
+     * - ANY -> null（不添加 tbs 参数）
      */
-    private String mapTimeRangeToFilter(com.zhixiaoyuan.search.common.enums.TimeRange timeRange) {
+    private String mapTimeRangeToTbs(com.zhixiaoyuan.search.common.enums.TimeRange timeRange) {
         return switch (timeRange) {
-            case PAST_HOUR -> "ex1:\"ez1\"";
-            case PAST_24H -> "ex1:\"ez2\"";
-            case PAST_WEEK -> "ex1:\"ez3\"";
-            case PAST_MONTH -> "ex1:\"ez4\"";
-            case PAST_YEAR -> "ex1:\"ez5\"";
+            case PAST_HOUR -> "qdr:h";
+            case PAST_24H -> "qdr:d";
+            case PAST_WEEK -> "qdr:w";
+            case PAST_MONTH -> "qdr:m";
+            case PAST_YEAR -> "qdr:y";
             case ANY -> null;
         };
     }

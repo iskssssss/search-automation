@@ -28,7 +28,7 @@ class ProxyPoolManagerTest {
     @BeforeEach
     void setUp() {
         // 使用默认配置：最大失败次数 10，失败率阈值 0.5，轮询策略
-        manager = new ProxyPoolManager();
+        manager = new ProxyPoolManager(null);
     }
     
     @Test
@@ -69,6 +69,7 @@ class ProxyPoolManagerTest {
     @DisplayName("轮询策略应该依次返回代理")
     void shouldRotateProxiesInRoundRobinOrder() {
         ProxyPoolManager roundRobinManager = new ProxyPoolManager(
+                null,
             10, 0.5, RotationStrategy.ROUND_ROBIN
         );
         
@@ -93,6 +94,7 @@ class ProxyPoolManagerTest {
     @DisplayName("随机策略应该返回不同的代理")
     void shouldReturnRandomProxies() {
         ProxyPoolManager randomManager = new ProxyPoolManager(
+            null,
             10, 0.5, RotationStrategy.RANDOM
         );
         
@@ -165,6 +167,7 @@ class ProxyPoolManagerTest {
     @DisplayName("应该在连续失败超过阈值时淘汰代理")
     void shouldRemoveProxyAfterMaxConsecutiveFailures() {
         ProxyPoolManager strictManager = new ProxyPoolManager(
+            null,
             3, 0.5, RotationStrategy.ROUND_ROBIN
         );
         
@@ -186,6 +189,7 @@ class ProxyPoolManagerTest {
     @DisplayName("应该在失败率超过阈值时淘汰代理")
     void shouldRemoveProxyWhenFailureRateExceedsThreshold() {
         ProxyPoolManager strictManager = new ProxyPoolManager(
+            null,
             100, 0.3, RotationStrategy.ROUND_ROBIN
         );
         
@@ -267,6 +271,7 @@ class ProxyPoolManagerTest {
     @DisplayName("加权策略应该优先选择成功率高的代理")
     void shouldPreferHighSuccessRateProxiesInWeightedStrategy() {
         ProxyPoolManager weightedManager = new ProxyPoolManager(
+            null,
             10, 0.5, RotationStrategy.WEIGHTED
         );
         

@@ -36,10 +36,10 @@ import static org.mockito.Mockito.*;
 class RedisCacheServiceTest {
     
     @Mock
-    private RedisTemplate<String, Object> redisTemplate;
+    private RedisTemplate<String, String> redisTemplate;
     
     @Mock
-    private ValueOperations<String, Object> valueOperations;
+    private ValueOperations<String, String> valueOperations;
     
     private RedisCacheService cacheService;
     private ObjectMapper objectMapper;
@@ -87,7 +87,7 @@ class RedisCacheServiceTest {
         // Then
         verify(valueOperations).set(
             eq("search:cache:test:object"),
-            eq(obj),
+            eq(obj.toString()),
             eq(ttl)
         );
     }

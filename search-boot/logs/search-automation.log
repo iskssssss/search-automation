@@ -23,7 +23,7 @@ Driver info: DevTools Connection
 	at org.openqa.selenium.devtools.DevTools.findTarget(DevTools.java:171)
 	at org.openqa.selenium.devtools.DevTools.createSession(DevTools.java:131)
 	at org.openqa.selenium.devtools.DevTools.createSession(DevTools.java:117)
-	at com.zhixiaoyuan.search.infrastructure.driver.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:66)
+	at com.zhixiaoyuan.search.infrastructure.driver.impl.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:66)
 	at com.zhixiaoyuan.search.infrastructure.driver.BrowserDriverFactory.createDriver(BrowserDriverFactory.java:76)
 	at com.zhixiaoyuan.search.infrastructure.pool.WebDriverFactory.create(WebDriverFactory.java:59)
 	at com.zhixiaoyuan.search.infrastructure.pool.WebDriverFactory.create(WebDriverFactory.java:24)
@@ -88,7 +88,7 @@ Driver info: DevTools Connection
 	at com.zhixiaoyuan.search.SearchAutomationApplication.main(SearchAutomationApplication.java:73)
 2026-02-27 17:31:47.852 [main] ERROR c.z.s.i.driver.BrowserDriverFactory - 创建浏览器驱动失败
 java.lang.RuntimeException: CDP 初始化失败
-	at com.zhixiaoyuan.search.infrastructure.driver.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:73)
+	at com.zhixiaoyuan.search.infrastructure.driver.impl.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:73)
 	at com.zhixiaoyuan.search.infrastructure.driver.BrowserDriverFactory.createDriver(BrowserDriverFactory.java:76)
 	at com.zhixiaoyuan.search.infrastructure.pool.WebDriverFactory.create(WebDriverFactory.java:59)
 	at com.zhixiaoyuan.search.infrastructure.pool.WebDriverFactory.create(WebDriverFactory.java:24)
@@ -159,7 +159,7 @@ Driver info: DevTools Connection
 	at org.openqa.selenium.devtools.DevTools.findTarget(DevTools.java:171)
 	at org.openqa.selenium.devtools.DevTools.createSession(DevTools.java:131)
 	at org.openqa.selenium.devtools.DevTools.createSession(DevTools.java:117)
-	at com.zhixiaoyuan.search.infrastructure.driver.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:66)
+	at com.zhixiaoyuan.search.infrastructure.driver.impl.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:66)
 	... 62 common frames omitted
 2026-02-27 17:31:47.855 [main] ERROR c.z.s.i.pool.WebDriverFactory - 创建 WebDriver 实例失败: key=chrome-desktop
 com.zhixiaoyuan.search.common.exception.WebDriverAcquisitionException: 获取 WebDriver 实例失败 [浏览器=创建浏览器驱动失败: CDP 初始化失败, 对象池状态=未知]
@@ -226,7 +226,7 @@ com.zhixiaoyuan.search.common.exception.WebDriverAcquisitionException: 获取 We
 	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1331)
 	at com.zhixiaoyuan.search.SearchAutomationApplication.main(SearchAutomationApplication.java:73)
 Caused by: java.lang.RuntimeException: CDP 初始化失败
-	at com.zhixiaoyuan.search.infrastructure.driver.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:73)
+	at com.zhixiaoyuan.search.infrastructure.driver.impl.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:73)
 	at com.zhixiaoyuan.search.infrastructure.driver.BrowserDriverFactory.createDriver(BrowserDriverFactory.java:76)
 	... 61 common frames omitted
 Caused by: org.openqa.selenium.devtools.DevToolsException: You are using a no-op implementation of the CDP. The most likely reason for this is that Selenium was unable to find an implementation of the CDP protocol that matches your browser. Please be sure to include an implementation on the classpath, possibly by adding a new (maven) dependency of `org.seleniumhq.selenium:selenium-devtools-vNN:4.14.1` where `NN` matches the major version of the browser you're using.
@@ -237,7 +237,7 @@ Driver info: DevTools Connection
 	at org.openqa.selenium.devtools.DevTools.findTarget(DevTools.java:171)
 	at org.openqa.selenium.devtools.DevTools.createSession(DevTools.java:131)
 	at org.openqa.selenium.devtools.DevTools.createSession(DevTools.java:117)
-	at com.zhixiaoyuan.search.infrastructure.driver.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:66)
+	at com.zhixiaoyuan.search.infrastructure.driver.impl.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:66)
 	... 62 common frames omitted
 2026-02-27 17:31:47.866 [main] WARN  c.z.s.i.pool.WebDriverPool - 对象池预热失败: key=chrome-desktop
 com.zhixiaoyuan.search.common.exception.WebDriverAcquisitionException: 获取 WebDriver 实例失败 [浏览器=创建浏览器驱动失败: CDP 初始化失败, 对象池状态=未知]
@@ -304,7 +304,7 @@ com.zhixiaoyuan.search.common.exception.WebDriverAcquisitionException: 获取 We
 	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1331)
 	at com.zhixiaoyuan.search.SearchAutomationApplication.main(SearchAutomationApplication.java:73)
 Caused by: java.lang.RuntimeException: CDP 初始化失败
-	at com.zhixiaoyuan.search.infrastructure.driver.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:73)
+	at com.zhixiaoyuan.search.infrastructure.driver.impl.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:73)
 	at com.zhixiaoyuan.search.infrastructure.driver.BrowserDriverFactory.createDriver(BrowserDriverFactory.java:76)
 	... 61 common frames omitted
 Caused by: org.openqa.selenium.devtools.DevToolsException: You are using a no-op implementation of the CDP. The most likely reason for this is that Selenium was unable to find an implementation of the CDP protocol that matches your browser. Please be sure to include an implementation on the classpath, possibly by adding a new (maven) dependency of `org.seleniumhq.selenium:selenium-devtools-vNN:4.14.1` where `NN` matches the major version of the browser you're using.
@@ -315,7 +315,7 @@ Driver info: DevTools Connection
 	at org.openqa.selenium.devtools.DevTools.findTarget(DevTools.java:171)
 	at org.openqa.selenium.devtools.DevTools.createSession(DevTools.java:131)
 	at org.openqa.selenium.devtools.DevTools.createSession(DevTools.java:117)
-	at com.zhixiaoyuan.search.infrastructure.driver.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:66)
+	at com.zhixiaoyuan.search.infrastructure.driver.impl.SeleniumBrowserDriver.<init>(SeleniumBrowserDriver.java:66)
 	... 62 common frames omitted
 2026-02-27 17:31:47.882 [main] INFO  c.z.s.i.pool.WebDriverPool - 关闭 WebDriverPool
 2026-02-27 17:31:47.888 [main] INFO  o.a.catalina.core.StandardService - Stopping service [Tomcat]

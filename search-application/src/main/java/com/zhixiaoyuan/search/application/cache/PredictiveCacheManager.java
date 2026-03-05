@@ -29,26 +29,28 @@ import java.util.function.Function;
 public class PredictiveCacheManager {
     
     private static final Logger logger = LoggerFactory.getLogger(PredictiveCacheManager.class);
-    
+
     private final PredictiveCacheService predictiveCacheService;
-    
-    public PredictiveCacheManager(PredictiveCacheService predictiveCacheService) {
+
+    public PredictiveCacheManager(
+            PredictiveCacheService predictiveCacheService
+    ) {
         this.predictiveCacheService = predictiveCacheService;
     }
     
     /**
      * 记录查询访问（用于收集查询模式）
-     * 
+     *
      * @param engineName 搜索引擎名称
-     * @param keyword 关键词
+     * @param query      搜索查询
      */
-    public void recordQueryAccess(String engineName, String keyword) {
-        if (engineName == null || keyword == null) {
+    public void recordQueryAccess(String engineName, SearchQuery query) {
+        if (engineName == null || query == null) {
             return;
         }
         
-        predictiveCacheService.recordQueryAccess(engineName, keyword);
-        logger.debug("记录查询访问: engine={}, keyword={}", engineName, keyword);
+        predictiveCacheService.recordQueryAccess(engineName, query);
+        logger.debug("记录查询访问: engine={}, query={}", engineName, query);
     }
     
     /**
@@ -105,5 +107,17 @@ public class PredictiveCacheManager {
     public void clearStatistics() {
         predictiveCacheService.clearStatistics();
         logger.info("预测性缓存统计信息已清空");
+    }
+
+    public int getPreloadTopN() {
+        return predictiveCacheService.getPreloadTopN();
+    }
+
+    public boolean cacheExists(String cacheKey) {
+        return predictiveCacheService.cacheExists(cacheKey);
+    }
+
+    public boolean isEnabled() {
+        return predictiveCacheService.isEnabled();
     }
 }

@@ -1,4 +1,4 @@
-package com.zhixiaoyuan.search.adapter.duckduckgo;
+package com.zhixiaoyuan.search.adapter.impl.duckduckgo;
 
 import com.zhixiaoyuan.search.adapter.config.EngineLocators;
 import com.zhixiaoyuan.search.adapter.config.LocatorConfigLoader;

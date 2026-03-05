@@ -2,6 +2,7 @@ package com.zhixiaoyuan.search.infrastructure.driver;
 
 import com.zhixiaoyuan.search.domain.driver.WebElement;
 import com.zhixiaoyuan.search.domain.model.Locator;
+import com.zhixiaoyuan.search.infrastructure.driver.impl.SeleniumWebElement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;

@@ -18,6 +18,7 @@ import com.zhixiaoyuan.search.domain.driver.BrowserDriver;
 import com.zhixiaoyuan.search.domain.model.SearchQuery;
 import com.zhixiaoyuan.search.domain.model.SearchResult;
 import com.zhixiaoyuan.search.domain.service.CacheService;
+import com.zhixiaoyuan.search.infrastructure.cache.CacheKeyGenerator;
 import com.zhixiaoyuan.search.infrastructure.captcha.CaptchaResolver;
 import com.zhixiaoyuan.search.infrastructure.captcha.CaptchaResolutionResult;
 import com.zhixiaoyuan.search.infrastructure.pool.DriverKey;
@@ -147,49 +148,45 @@ public class SearchOrchestrator {
      */
     private List<SearchResult> searchWithEngine(String engineName, SearchQuery query) {
 
-        // 获取自适应超时时长
-        java.time.Duration adaptiveTimeout = adaptiveTimeoutManager.getAdaptiveTimeout(engineName);
-
-        // 如果查询中的超时与自适应超时不同，创建新的查询对象
-        SearchQuery adjustedQuery = query;
-        if (!query.timeout().equals(adaptiveTimeout)) {
-            adjustedQuery = new SearchQuery(
-                    query.keyword(),
-                    query.maxResults(),
-                    query.page(),
-                    adaptiveTimeout,  // 使用自适应超时
-                    query.language(),
-                    query.region(),
-                    query.timeRange(),
-                    query.deviceType(),
-                    query.safeSearch()
-            );
-            logger.info("使用自适应超时: engineName={}, originalTimeout={}, adaptiveTimeout={}",
-                    engineName, query.timeout().getSeconds(), adaptiveTimeout.getSeconds());
-        }
-
-        logger.info("开始搜索: engineName={}, keyword={}, timeout={}s",
-                engineName, adjustedQuery.keyword(), adjustedQuery.timeout().getSeconds());
-
-        // 记录用户行为：关键词、引擎使用、时段
-        userBehaviorTracker.recordKeyword(adjustedQuery.keyword());
-        userBehaviorTracker.recordEngineUsage(engineName);
-        userBehaviorTracker.recordSearchTimePeriod();
-
-        // 记录查询访问（用于预测性缓存）
-        predictiveCacheManager.recordQueryAccess(engineName, adjustedQuery.keyword());
-
         long startTime = System.currentTimeMillis();
-
         try {
+            // 记录查询访问（用于预测性缓存）
+            predictiveCacheManager.recordQueryAccess(engineName, query);
+
+            // 记录用户行为：关键词、引擎使用、时段
+            userBehaviorTracker.recordKeyword(query.keyword());
+            userBehaviorTracker.recordEngineUsage(engineName);
+            userBehaviorTracker.recordSearchTimePeriod();
+
             // 1. 检查缓存
             if (config.isEnableCache()) {
-                Optional<List<SearchResult>> cachedResults = checkCache(engineName, adjustedQuery);
+                Optional<List<SearchResult>> cachedResults = checkCache(engineName, query);
                 if (cachedResults.isPresent()) {
                     logger.info("缓存命中: engineName={}, resultCount={}",
                             engineName, cachedResults.get().size());
                     return cachedResults.get();
                 }
+            }
+
+            // 获取自适应超时时长
+            Duration adaptiveTimeout = adaptiveTimeoutManager.getAdaptiveTimeout(engineName);
+
+            // 如果查询中的超时与自适应超时不同，创建新的查询对象
+            SearchQuery adjustedQuery = query;
+            if (!query.timeout().equals(adaptiveTimeout)) {
+                adjustedQuery = new SearchQuery(
+                        query.keyword(),
+                        query.maxResults(),
+                        query.page(),
+                        adaptiveTimeout,  // 使用自适应超时
+                        query.language(),
+                        query.region(),
+                        query.timeRange(),
+                        query.deviceType(),
+                        query.safeSearch()
+                );
+                logger.info("使用自适应超时: engineName={}, originalTimeout={}, adaptiveTimeout={}",
+                        engineName, query.timeout().getSeconds(), adaptiveTimeout.getSeconds());
             }
 
             // 2. 执行搜索（带重试、断路器、速率限制）
@@ -359,8 +356,7 @@ public class SearchOrchestrator {
      * @return 缓存的搜索结果（如果存在）
      */
     private Optional<List<SearchResult>> checkCache(String engineName, SearchQuery query) {
-        String cacheKey = generateCacheKey(engineName, query);
-
+        String cacheKey = CacheKeyGenerator.forSearchResult(engineName, query.keyword());
         try {
             // 直接获取，Redis 会自动反序列化为正确的类型
             Optional<List<SearchResult>> cached = cacheService.getList(cacheKey, SearchResult.class);
@@ -379,7 +375,7 @@ public class SearchOrchestrator {
      * @param results    搜索结果
      */
     private void cacheResults(String engineName, SearchQuery query, List<SearchResult> results) {
-        String cacheKey = generateCacheKey(engineName, query);
+        String cacheKey = CacheKeyGenerator.forSearchResult(engineName, query.keyword());
 
         try {
             cacheService.put(cacheKey, results, Duration.ofHours(config.getCacheTtlHours()));
@@ -388,23 +384,6 @@ public class SearchOrchestrator {
         } catch (Exception e) {
             logger.warn("缓存写入失败: cacheKey={}", cacheKey, e);
         }
-    }
-
-    /**
-     * 生成缓存键
-     *
-     * @param engineName 搜索引擎名称
-     * @param query      搜索查询
-     * @return 缓存键
-     */
-    private String generateCacheKey(String engineName, SearchQuery query) {
-        return cacheService.generateKey(
-                "search",
-                engineName,
-                query.keyword(),
-                String.valueOf(query.page()),
-                String.valueOf(query.maxResults())
-        );
     }
 
     /**

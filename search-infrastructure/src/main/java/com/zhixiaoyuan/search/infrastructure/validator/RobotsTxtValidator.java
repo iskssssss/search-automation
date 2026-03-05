@@ -1,6 +1,7 @@
 package com.zhixiaoyuan.search.infrastructure.validator;
 
 import com.zhixiaoyuan.search.domain.service.CacheService;
+import com.zhixiaoyuan.search.infrastructure.cache.CacheKeyGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -221,7 +222,7 @@ public class RobotsTxtValidator {
      * 构建缓存键
      */
     private String buildCacheKey(String baseUrl) {
-        return cacheService.generateKey(ROBOTS_CACHE_PREFIX, baseUrl);
+        return CacheKeyGenerator.generate(ROBOTS_CACHE_PREFIX, baseUrl);
     }
     
     /**

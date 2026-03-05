@@ -37,7 +37,7 @@ class BrowserDriverFactoryTest {
     void testCreateDefaultChromeDriver() {
         // Given
         stealthInjector = new StealthScriptInjector();
-        factory = new BrowserDriverFactory(stealthInjector);
+        factory = new BrowserDriverFactory(stealthInjector, null);
         
         BrowserDriverConfig config = BrowserDriverConfig.builder()
             .browserType(BrowserType.CHROME)

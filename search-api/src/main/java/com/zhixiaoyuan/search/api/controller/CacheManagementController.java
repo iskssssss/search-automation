@@ -1,6 +1,7 @@
 package com.zhixiaoyuan.search.api.controller;
 
-import com.zhixiaoyuan.search.infrastructure.cache.PredictiveCacheService;
+import com.zhixiaoyuan.search.application.cache.PredictiveCacheManager;
+import com.zhixiaoyuan.search.application.cache.WarmupCacheScheduled;
 import com.zhixiaoyuan.search.infrastructure.cache.QueryStatistics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,10 +25,15 @@ public class CacheManagementController {
     
     private static final Logger logger = LoggerFactory.getLogger(CacheManagementController.class);
     
-    private final PredictiveCacheService predictiveCacheService;
-    
-    public CacheManagementController(PredictiveCacheService predictiveCacheService) {
-        this.predictiveCacheService = predictiveCacheService;
+    private final PredictiveCacheManager predictiveCacheManager;
+    private final WarmupCacheScheduled warmupCacheScheduled;
+
+    public CacheManagementController(
+            PredictiveCacheManager predictiveCacheManager,
+            WarmupCacheScheduled warmupCacheScheduled
+    ) {
+        this.predictiveCacheManager = predictiveCacheManager;
+        this.warmupCacheScheduled = warmupCacheScheduled;
     }
     
     /**
@@ -38,7 +44,7 @@ public class CacheManagementController {
     @GetMapping("/statistics")
     public ResponseEntity<Map<String, Object>> getStatistics() {
         logger.info("获取缓存统计信息");
-        Map<String, Object> summary = predictiveCacheService.getStatisticsSummary();
+        Map<String, Object> summary = predictiveCacheManager.getStatisticsSummary();
         return ResponseEntity.ok(summary);
     }
     
@@ -52,7 +58,7 @@ public class CacheManagementController {
             @RequestParam(defaultValue = "20") int topN
     ) {
         logger.info("获取热门查询列表: topN={}", topN);
-        List<QueryStatistics> hotQueries = predictiveCacheService.getHotQueries(topN);
+        List<QueryStatistics> hotQueries = predictiveCacheManager.getHotQueries(topN);
         return ResponseEntity.ok(hotQueries);
     }
     
@@ -64,7 +70,7 @@ public class CacheManagementController {
     @GetMapping("/preload-suggestions")
     public ResponseEntity<List<QueryStatistics>> getPreloadSuggestions() {
         logger.info("获取预加载建议列表");
-        List<QueryStatistics> suggestions = predictiveCacheService.getPreloadSuggestions();
+        List<QueryStatistics> suggestions = predictiveCacheManager.getPreloadSuggestions();
         return ResponseEntity.ok(suggestions);
     }
     
@@ -78,7 +84,7 @@ public class CacheManagementController {
         logger.info("手动触发缓存预热");
         
         try {
-            predictiveCacheService.warmupCache();
+            this.warmupCacheScheduled.warmupCache();
             return ResponseEntity.ok(Map.of(
                     "status", "success",
                     "message", "缓存预热任务已触发"
@@ -102,7 +108,7 @@ public class CacheManagementController {
         logger.info("清空查询统计信息");
         
         try {
-            predictiveCacheService.clearStatistics();
+            predictiveCacheManager.clearStatistics();
             return ResponseEntity.ok(Map.of(
                     "status", "success",
                     "message", "查询统计信息已清空"

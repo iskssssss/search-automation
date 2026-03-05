@@ -48,9 +48,9 @@ class ZombieProcessCleanerTest {
     
     @Test
     @DisplayName("启动清理器 - 应该设置运行状态为 true")
-    void testStartCleaning_ShouldSetRunningToTrue() {
+    void testStartCleaning_ShouldSetRunningToTrue() throws Exception {
         // When
-        cleaner.startCleaning();
+        cleaner.destroy();
         
         // Then
         assertTrue(cleaner.isRunning(), "清理器应该处于运行状态");
@@ -58,13 +58,13 @@ class ZombieProcessCleanerTest {
     
     @Test
     @DisplayName("停止清理器 - 应该设置运行状态为 false")
-    void testStopCleaning_ShouldSetRunningToFalse() {
+    void testStopCleaning_ShouldSetRunningToFalse() throws Exception {
         // Given
-        cleaner.startCleaning();
+        cleaner.destroy();
         assertTrue(cleaner.isRunning());
         
         // When
-        cleaner.stopCleaning();
+        cleaner.run(null);
         
         // Then
         assertFalse(cleaner.isRunning(), "清理器应该停止运行");
@@ -77,7 +77,7 @@ class ZombieProcessCleanerTest {
         setField(cleaner, "enabled", false);
         
         // When
-        cleaner.startCleaning();
+        cleaner.run(null);
         
         // Then
         assertFalse(cleaner.isRunning(), "禁用时清理器不应该运行");
@@ -90,7 +90,7 @@ class ZombieProcessCleanerTest {
         assertFalse(cleaner.isRunning());
         
         // When & Then - 不应该抛出异常
-        assertDoesNotThrow(() -> cleaner.stopCleaning());
+        assertDoesNotThrow(() -> cleaner.destroy());
     }
     
     @Test
@@ -115,9 +115,9 @@ class ZombieProcessCleanerTest {
     
     @Test
     @DisplayName("清理任务 - 运行时应该正常执行")
-    void testCleanZombieProcesses_WhenRunning_ShouldExecute() {
+    void testCleanZombieProcesses_WhenRunning_ShouldExecute() throws Exception {
         // Given
-        cleaner.startCleaning();
+        cleaner.destroy();
         assertTrue(cleaner.isRunning());
         
         // When & Then - 不应该抛出异常
@@ -142,15 +142,15 @@ class ZombieProcessCleanerTest {
     
     @Test
     @DisplayName("生命周期 - 启动后停止应该正常工作")
-    void testLifecycle_StartThenStop_ShouldWork() {
+    void testLifecycle_StartThenStop_ShouldWork() throws Exception {
         // When
-        cleaner.startCleaning();
+        cleaner.destroy();
         
         // Then
         assertTrue(cleaner.isRunning());
         
         // When
-        cleaner.stopCleaning();
+        cleaner.run(null);
         
         // Then
         assertFalse(cleaner.isRunning());
@@ -158,11 +158,11 @@ class ZombieProcessCleanerTest {
     
     @Test
     @DisplayName("多次启动 - 应该保持运行状态")
-    void testMultipleStarts_ShouldMaintainRunningState() {
+    void testMultipleStarts_ShouldMaintainRunningState() throws Exception {
         // When
-        cleaner.startCleaning();
-        cleaner.startCleaning();
-        cleaner.startCleaning();
+        cleaner.destroy();
+        cleaner.destroy();
+        cleaner.destroy();
         
         // Then
         assertTrue(cleaner.isRunning());
@@ -170,14 +170,14 @@ class ZombieProcessCleanerTest {
     
     @Test
     @DisplayName("多次停止 - 应该保持停止状态")
-    void testMultipleStops_ShouldMaintainStoppedState() {
+    void testMultipleStops_ShouldMaintainStoppedState() throws Exception {
         // Given
-        cleaner.startCleaning();
+        cleaner.destroy();
         
         // When
-        cleaner.stopCleaning();
-        cleaner.stopCleaning();
-        cleaner.stopCleaning();
+        cleaner.run(null);
+        cleaner.run(null);
+        cleaner.run(null);
         
         // Then
         assertFalse(cleaner.isRunning());

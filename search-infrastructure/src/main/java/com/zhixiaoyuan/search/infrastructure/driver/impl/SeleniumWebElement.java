@@ -1,4 +1,4 @@
-package com.zhixiaoyuan.search.infrastructure.driver;
+package com.zhixiaoyuan.search.infrastructure.driver.impl;
 
 import com.zhixiaoyuan.search.domain.driver.WebElement;
 import com.zhixiaoyuan.search.domain.model.Locator;

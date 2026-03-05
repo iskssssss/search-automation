@@ -1,6 +1,7 @@
 package com.zhixiaoyuan.search.infrastructure.proxy;
 
 import com.zhixiaoyuan.search.domain.service.CacheService;
+import com.zhixiaoyuan.search.infrastructure.cache.CacheKeyGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -326,6 +327,6 @@ public class ProxyPoolManager {
     }
     
     private String buildProxyKey(String proxyAddress) {
-        return cacheService.generateKey(PROXY_KEY_PREFIX, proxyAddress);
+        return CacheKeyGenerator.generate(PROXY_KEY_PREFIX, proxyAddress);
     }
 }

@@ -31,10 +31,6 @@ public interface CacheService {
 
     void clear();
 
-    default String generateKey(String prefix, String... parts) {
-        return prefix + ":" + String.join(":", parts);
-    }
-
     // ================== 有序集合 ==================
 
     <T> void zAdd(String key, T value, double score);

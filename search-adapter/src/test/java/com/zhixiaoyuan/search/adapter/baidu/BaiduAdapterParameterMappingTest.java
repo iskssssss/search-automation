@@ -1,6 +1,7 @@
 package com.zhixiaoyuan.search.adapter.baidu;
 
 import com.zhixiaoyuan.search.adapter.config.LocatorConfigLoader;
+import com.zhixiaoyuan.search.adapter.impl.baidu.BaiduAdapter;
 import com.zhixiaoyuan.search.adapter.parser.ResultParser;
 import com.zhixiaoyuan.search.common.enums.TimeRange;
 import com.zhixiaoyuan.search.domain.model.SearchQuery;

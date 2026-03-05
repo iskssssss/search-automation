@@ -83,7 +83,7 @@ class WebDriverPoolWarmupTest {
         
         // When: 创建对象池（会触发预热）
         pool = new WebDriverPool(mockFactory, config);
-        pool.init();
+        pool.run(null);
         
         // 等待预热完成
         Thread.sleep(1000);
@@ -108,7 +108,7 @@ class WebDriverPoolWarmupTest {
         
         // When: 创建对象池（会触发预热）
         pool = new WebDriverPool(mockFactory, config);
-        pool.init();
+        pool.run(null);
         
         // 等待预热完成
         Thread.sleep(1000);
@@ -135,7 +135,7 @@ class WebDriverPoolWarmupTest {
         pool = new WebDriverPool(mockFactory, config);
         
         // Then: 不应该抛出异常（预热失败应该被捕获）
-        assertDoesNotThrow(() -> pool.init());
+        assertDoesNotThrow(() -> pool.run(null));
         
         // 验证工厂被调用了 3 次（尝试创建 3 个实例）
         verify(mockFactory, times(3)).create(any());
@@ -149,7 +149,7 @@ class WebDriverPoolWarmupTest {
         
         // When: 创建对象池
         pool = new WebDriverPool(mockFactory, config);
-        pool.init();
+        pool.run(null);
         
         // 等待一段时间
         Thread.sleep(500);
@@ -168,7 +168,7 @@ class WebDriverPoolWarmupTest {
         config.setWarmupCount(2);
         
         pool = new WebDriverPool(mockFactory, config);
-        pool.init();
+        pool.run(null);
         
         // 等待预热完成
         Thread.sleep(1000);
@@ -210,7 +210,7 @@ class WebDriverPoolWarmupTest {
         pool = new WebDriverPool(mockFactory, config);
         
         // Then: 不应该抛出异常（无效配置应该被忽略）
-        assertDoesNotThrow(() -> pool.init());
+        assertDoesNotThrow(() -> pool.run(null));
         
         // 验证工厂被调用了至少 3 次（有效配置）
         verify(mockFactory, atLeast(3)).create(any());
@@ -230,7 +230,7 @@ class WebDriverPoolWarmupTest {
         
         // When: 创建对象池
         pool = new WebDriverPool(mockFactory, config);
-        pool.init();
+        pool.run(null);
         
         // 等待预热完成
         Thread.sleep(500);
@@ -256,7 +256,7 @@ class WebDriverPoolWarmupTest {
         long startTime = System.currentTimeMillis();
         
         pool = new WebDriverPool(mockFactory, config);
-        pool.init();
+        pool.run(null);
         
         // 等待预热完成
         Thread.sleep(2000);
