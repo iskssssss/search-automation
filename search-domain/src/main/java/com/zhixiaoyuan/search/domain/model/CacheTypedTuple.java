@@ -1,5 +1,7 @@
 package com.zhixiaoyuan.search.domain.model;
 
+import lombok.Getter;
+
 /**
  * @Author 孔胜
  * @Date 2026/3/4 10:08
@@ -8,9 +10,10 @@ package com.zhixiaoyuan.search.domain.model;
  * @Description
  * @Version 1.0
  */
+@Getter
 public class CacheTypedTuple<V> {
 
-    public CacheTypedTuple( V value, Double score) {
+    public CacheTypedTuple(V value, Double score) {
         this.value = value;
         this.score = score;
     }
@@ -19,11 +22,4 @@ public class CacheTypedTuple<V> {
 
     Double score;
 
-    public V getValue() {
-        return value;
-    }
-
-    public Double getScore() {
-        return score;
-    }
 }

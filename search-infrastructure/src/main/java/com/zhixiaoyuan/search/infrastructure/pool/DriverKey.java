@@ -22,7 +22,7 @@ public record DriverKey(
     BrowserType browserType,
     DeviceType deviceType
 ) {
-    
+
     /**
      * 紧凑构造器 - 参数校验
      */
@@ -34,44 +34,44 @@ public record DriverKey(
             throw new IllegalArgumentException("设备类型不能为空");
         }
     }
-    
+
     /**
      * 创建桌面 Chrome 配置的键
-     * 
+     *
      * @return DriverKey 实例
      */
     public static DriverKey desktopChrome() {
         return new DriverKey(BrowserType.CHROME, DeviceType.DESKTOP);
     }
-    
+
     /**
      * 创建移动 Chrome 配置的键
-     * 
+     *
      * @return DriverKey 实例
      */
     public static DriverKey mobileChrome() {
         return new DriverKey(BrowserType.CHROME, DeviceType.MOBILE);
     }
-    
+
     /**
      * 创建平板 Chrome 配置的键
-     * 
+     *
      * @return DriverKey 实例
      */
     public static DriverKey tabletChrome() {
         return new DriverKey(BrowserType.CHROME, DeviceType.TABLET);
     }
-    
+
     /**
      * 根据设备类型创建 Chrome 配置的键
-     * 
+     *
      * @param deviceType 设备类型
      * @return DriverKey 实例
      */
     public static DriverKey from(DeviceType deviceType) {
         return new DriverKey(BrowserType.CHROME, deviceType);
     }
-    
+
     @Override
     public String toString() {
         return String.format("%s-%s", browserType.getIdentifier(), deviceType.getIdentifier());

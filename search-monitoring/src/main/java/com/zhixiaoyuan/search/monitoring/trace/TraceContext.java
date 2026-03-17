@@ -28,18 +28,18 @@ import java.util.UUID;
  * @since 1.0
  */
 public class TraceContext {
-    
+
     /**
      * ThreadLocal 存储 Trace ID
      * 每个线程拥有独立的 Trace ID 副本，避免线程间干扰
      */
     private static final ThreadLocal<String> TRACE_ID_HOLDER = new ThreadLocal<>();
-    
+
     /**
      * Trace ID 的前缀，用于标识这是一个追踪 ID
      */
     private static final String TRACE_ID_PREFIX = "trace-";
-    
+
     /**
      * 私有构造器，防止实例化
      * TraceContext 是一个工具类，所有方法都是静态的
@@ -47,13 +47,13 @@ public class TraceContext {
     private TraceContext() {
         throw new UnsupportedOperationException("工具类不能被实例化");
     }
-    
+
     /**
      * 生成新的 Trace ID 并设置到当前线程上下文
-     * 
+     * <p>
      * Trace ID 格式: trace-{UUID}
      * 例如: trace-550e8400-e29b-41d4-a716-446655440000
-     * 
+     *
      * @return 生成的 Trace ID
      */
     public static String generateTraceId() {
@@ -61,15 +61,15 @@ public class TraceContext {
         setTraceId(traceId);
         return traceId;
     }
-    
+
     /**
      * 设置指定的 Trace ID 到当前线程上下文
-     * 
+     * <p>
      * 用于 Trace ID 透传场景，例如：
      * - 从 HTTP Header 中提取已有的 Trace ID
      * - 从消息队列消息中提取 Trace ID
      * - 跨服务调用时传递 Trace ID
-     * 
+     *
      * @param traceId 要设置的 Trace ID
      * @throws IllegalArgumentException 如果 traceId 为 null 或空字符串
      */
@@ -81,13 +81,13 @@ public class TraceContext {
         // 设置到 MDC（用于日志记录）
         MDC.put("traceId", traceId);
     }
-    
+
     /**
      * 获取当前线程的 Trace ID
-     * 
+     * <p>
      * 如果当前线程没有设置 Trace ID，则自动生成一个新的 Trace ID。
      * 这确保了即使忘记显式生成 Trace ID，系统也能正常工作。
-     * 
+     *
      * @return 当前线程的 Trace ID
      */
     public static String getTraceId() {
@@ -98,31 +98,31 @@ public class TraceContext {
         }
         return traceId;
     }
-    
+
     /**
      * 获取当前线程的 Trace ID（如果存在）
-     * 
+     * <p>
      * 与 getTraceId() 不同，此方法不会自动生成 Trace ID。
      * 如果当前线程没有设置 Trace ID，则返回 null。
-     * 
+     * <p>
      * 用于检查是否已经设置了 Trace ID，而不触发自动生成。
-     * 
+     *
      * @return 当前线程的 Trace ID，如果不存在则返回 null
      */
     public static String getTraceIdIfPresent() {
         return TRACE_ID_HOLDER.get();
     }
-    
+
     /**
      * 清除当前线程的 Trace ID
-     * 
+     * <p>
      * 重要：必须在请求处理完成后调用此方法，避免内存泄漏。
-     * 
+     * <p>
      * 在以下场景中必须调用 clear():
      * - HTTP 请求处理完成后（通常在 Filter 或 Interceptor 的 finally 块中）
      * - 异步任务执行完成后
      * - 线程池中的任务执行完成后
-     * 
+     * <p>
      * 推荐使用 try-finally 模式:
      * <pre>
      * try {
@@ -136,10 +136,10 @@ public class TraceContext {
     public static void clear() {
         TRACE_ID_HOLDER.remove();
     }
-    
+
     /**
      * 检查当前线程是否已设置 Trace ID
-     * 
+     *
      * @return true 如果已设置 Trace ID，否则返回 false
      */
     public static boolean hasTraceId() {

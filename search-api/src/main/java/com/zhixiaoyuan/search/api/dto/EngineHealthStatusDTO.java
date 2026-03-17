@@ -64,10 +64,10 @@ public record EngineHealthStatusDTO(
     @JsonProperty("last_failure_time")
     Instant lastFailureTime
 ) {
-    
+
     /**
      * 从 EngineHealthStatus 转换为 DTO
-     * 
+     *
      * @param status 引擎健康状态对象
      * @return DTO 对象
      */
@@ -75,15 +75,15 @@ public record EngineHealthStatusDTO(
         if (status == null) {
             return null;
         }
-        
+
         return new EngineHealthStatusDTO(
-            status.getEngineName(),
-            status.isHealthy(),
-            status.getConsecutiveFailures(),
-            status.getAlertCount(),
-            status.getLastCheckTime(),
-            status.getLastSuccessTime(),
-            status.getLastFailureTime()
+                status.getEngineName(),
+                status.isHealthy(),
+                status.getConsecutiveFailures(),
+                status.getAlertCount(),
+                status.getLastCheckTime(),
+                status.getLastSuccessTime(),
+                status.getLastFailureTime()
         );
     }
 }

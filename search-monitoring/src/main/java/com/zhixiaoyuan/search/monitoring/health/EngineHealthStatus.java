@@ -1,5 +1,7 @@
 package com.zhixiaoyuan.search.monitoring.health;
 
+import lombok.Getter;
+
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -19,47 +21,52 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @author zhixiaoyuan
  */
 public class EngineHealthStatus {
-    
+
     /**
      * 搜索引擎名称
      */
+    @Getter
     private final String engineName;
-    
+
     /**
      * 当前健康状态
      * true = 健康, false = 失败
      */
+    @Getter
     private volatile boolean healthy;
-    
+
     /**
      * 连续失败次数（线程安全）
      */
     private final AtomicInteger consecutiveFailures;
-    
+
     /**
      * 告警触发次数（线程安全）
      * 用于 Prometheus Gauge 指标：engine.health.alert
      */
     private final AtomicInteger alertCount;
-    
+
     /**
      * 最后检查时间
      */
+    @Getter
     private volatile Instant lastCheckTime;
-    
+
     /**
      * 最后成功时间
      */
+    @Getter
     private volatile Instant lastSuccessTime;
-    
+
     /**
      * 最后失败时间
      */
+    @Getter
     private volatile Instant lastFailureTime;
-    
+
     /**
      * 构造函数
-     * 
+     *
      * @param engineName 搜索引擎名称
      */
     public EngineHealthStatus(String engineName) {
@@ -71,10 +78,10 @@ public class EngineHealthStatus {
         this.lastSuccessTime = null;
         this.lastFailureTime = null;
     }
-    
+
     /**
      * 记录成功检查
-     * 
+     * <p>
      * 操作：
      * - 设置健康状态为 true
      * - 重置连续失败次数为 0
@@ -87,15 +94,15 @@ public class EngineHealthStatus {
         this.lastCheckTime = now;
         this.lastSuccessTime = now;
     }
-    
+
     /**
      * 记录失败检查
-     * 
+     * <p>
      * 操作：
      * - 设置健康状态为 false
      * - 增加连续失败次数
      * - 更新最后检查时间和最后失败时间
-     * 
+     *
      * @return 当前连续失败次数
      */
     public synchronized int recordFailure() {
@@ -106,67 +113,30 @@ public class EngineHealthStatus {
         this.lastFailureTime = now;
         return failures;
     }
-    
-    /**
-     * 获取搜索引擎名称
-     */
-    public String getEngineName() {
-        return engineName;
-    }
-    
-    /**
-     * 获取当前健康状态
-     * 
-     * @return true = 健康, false = 失败
-     */
-    public boolean isHealthy() {
-        return healthy;
-    }
-    
+
     /**
      * 获取连续失败次数
      */
     public int getConsecutiveFailures() {
         return consecutiveFailures.get();
     }
-    
+
     /**
      * 获取告警触发次数
      */
     public int getAlertCount() {
         return alertCount.get();
     }
-    
+
     /**
      * 增加告警计数
-     * 
+     *
      * @return 当前告警次数
      */
     public int incrementAlertCount() {
         return alertCount.incrementAndGet();
     }
-    
-    /**
-     * 获取最后检查时间
-     */
-    public Instant getLastCheckTime() {
-        return lastCheckTime;
-    }
-    
-    /**
-     * 获取最后成功时间
-     */
-    public Instant getLastSuccessTime() {
-        return lastSuccessTime;
-    }
-    
-    /**
-     * 获取最后失败时间
-     */
-    public Instant getLastFailureTime() {
-        return lastFailureTime;
-    }
-    
+
     /**
      * 重置健康状态（用于手动恢复）
      */
@@ -176,7 +146,7 @@ public class EngineHealthStatus {
         this.alertCount.set(0);
         this.lastCheckTime = Instant.now();
     }
-    
+
     @Override
     public String toString() {
         return "EngineHealthStatus{" +

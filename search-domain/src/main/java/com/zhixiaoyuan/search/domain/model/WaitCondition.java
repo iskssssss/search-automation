@@ -10,15 +10,15 @@ package com.zhixiaoyuan.search.domain.model;
  */
 @FunctionalInterface
 public interface WaitCondition {
-    
+
     /**
      * 检查条件是否满足
-     * 
+     *
      * @param context 等待上下文（可以是 WebDriver 或其他驱动实例）
      * @return true 如果条件满足
      */
     boolean isSatisfied(Object context);
-    
+
     /**
      * 等待元素可见
      */
@@ -28,7 +28,7 @@ public interface WaitCondition {
             return true;
         };
     }
-    
+
     /**
      * 等待元素可点击
      */
@@ -38,7 +38,7 @@ public interface WaitCondition {
             return true;
         };
     }
-    
+
     /**
      * 等待页面加载完成
      */
@@ -48,7 +48,7 @@ public interface WaitCondition {
             return true;
         };
     }
-    
+
     /**
      * 等待元素存在
      */

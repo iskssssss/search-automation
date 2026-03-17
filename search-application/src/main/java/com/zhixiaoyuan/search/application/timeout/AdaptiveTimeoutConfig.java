@@ -1,5 +1,7 @@
 package com.zhixiaoyuan.search.application.timeout;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
@@ -9,71 +11,27 @@ import org.springframework.context.annotation.Configuration;
  * @author Selenium Search Automation System
  * @since 1.0.0
  */
+@Setter
 @Configuration
 @ConfigurationProperties(prefix = "search.automation.timeout")
 public class AdaptiveTimeoutConfig {
-    
+
     private boolean adaptive = true;
+    @Getter
     private long minSeconds = 10;
+    @Getter
     private long maxSeconds = 60;
+    @Getter
     private long defaultSeconds = 30;
+    @Getter
     private double safetyFactor = 2.0;
+    @Getter
     private double alpha = 0.3;
+    @Getter
     private int minSamples = 10;
-    
+
     public boolean isEnabled() {
         return adaptive;
     }
-    
-    public void setAdaptive(boolean adaptive) {
-        this.adaptive = adaptive;
-    }
-    
-    public long getMinSeconds() {
-        return minSeconds;
-    }
-    
-    public void setMinSeconds(long minSeconds) {
-        this.minSeconds = minSeconds;
-    }
-    
-    public long getMaxSeconds() {
-        return maxSeconds;
-    }
-    
-    public void setMaxSeconds(long maxSeconds) {
-        this.maxSeconds = maxSeconds;
-    }
-    
-    public long getDefaultSeconds() {
-        return defaultSeconds;
-    }
-    
-    public void setDefaultSeconds(long defaultSeconds) {
-        this.defaultSeconds = defaultSeconds;
-    }
-    
-    public double getSafetyFactor() {
-        return safetyFactor;
-    }
-    
-    public void setSafetyFactor(double safetyFactor) {
-        this.safetyFactor = safetyFactor;
-    }
-    
-    public double getAlpha() {
-        return alpha;
-    }
-    
-    public void setAlpha(double alpha) {
-        this.alpha = alpha;
-    }
-    
-    public int getMinSamples() {
-        return minSamples;
-    }
-    
-    public void setMinSamples(int minSamples) {
-        this.minSamples = minSamples;
-    }
+
 }

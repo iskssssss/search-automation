@@ -40,7 +40,7 @@ import java.util.Map;
 public class ResultParser {
 
     private static final Logger logger = LoggerFactory.getLogger(ResultParser.class);
-    
+
     // 失败率告警阈值
     private static final double FAILURE_RATE_ALERT_THRESHOLD = 0.5;
 
@@ -55,27 +55,27 @@ public class ResultParser {
 
     /**
      * 使用混合解析策略解析搜索结果
-     *
+     * <p>
      * 设计特性 2：混合解析策略
      * - 主策略：使用配置的 CSS 选择器提取结果
      * - 兜底策略：CSS 选择器提取结果为空时触发启发式解析
      * - 记录 WARN 日志提示 Locator 配置可能已过期
      * - 返回启发式解析的结果
      *
-     * @param driver BrowserDriver 实例
+     * @param driver   BrowserDriver 实例
      * @param locators 定位器配置
-     * @param keyword 搜索关键词（用于生成 ID）
-     * @param engine 搜索引擎名称
+     * @param keyword  搜索关键词（用于生成 ID）
+     * @param engine   搜索引擎名称
      * @return 结构化搜索结果列表
      */
     public List<SearchResult> parseResults(
-        BrowserDriver driver,
-        EngineLocators locators,
-        String keyword,
-        String engine
+            BrowserDriver driver,
+            EngineLocators locators,
+            String keyword,
+            String engine
     ) {
         logger.info("开始使用混合解析策略解析搜索结果 (引擎: {}, 版本: {})",
-            locators.engine(), locators.version());
+                locators.engine(), locators.version());
 
         // 主策略：使用 CSS 选择器解析
         ParseResult primaryResult = parseByCssSelectors(driver, locators, keyword, engine);
@@ -91,24 +91,24 @@ public class ResultParser {
 
     /**
      * 处理主策略失败的情况
-     * 
+     * <p>
      * 优化点：
      * - 区分"未找到容器"和"容器解析失败"两种情况
      * - 只有在真正需要时才触发启发式解析
      * - 降低兜底成功时的告警等级
      */
     private List<SearchResult> handlePrimaryStrategyFailure(
-        BrowserDriver driver,
-        String keyword,
-        String engine,
-        EngineLocators locators,
-        ParseResult primaryResult
+            BrowserDriver driver,
+            String keyword,
+            String engine,
+            EngineLocators locators,
+            ParseResult primaryResult
     ) {
         // 如果是因为未找到容器导致的失败，记录原因并尝试兜底
         if (primaryResult.noContainersFound) {
             logger.warn("CSS 选择器未找到任何结果容器，触发启发式解析兜底策略");
             logger.warn("Locator 配置可能已过期，请检查配置文件: {}-{}.yaml",
-                locators.engine(), locators.version());
+                    locators.engine(), locators.version());
         } else {
             // 找到了容器但全部解析失败
             logger.warn("CSS 选择器找到容器但全部解析失败，触发启发式解析兜底策略");
@@ -129,7 +129,7 @@ public class ResultParser {
 
     /**
      * 使用 CSS 选择器解析搜索结果（主策略）
-     *
+     * <p>
      * 优化点：
      * - 清晰的阶段划分
      * - 早返回减少嵌套
@@ -139,10 +139,10 @@ public class ResultParser {
      * @return ParseResult 包含解析结果和元数据
      */
     private ParseResult parseByCssSelectors(
-        BrowserDriver driver,
-        EngineLocators locators,
-        String keyword,
-        String engine
+            BrowserDriver driver,
+            EngineLocators locators,
+            String keyword,
+            String engine
     ) {
         logger.info("主策略：使用 CSS 选择器解析");
 
@@ -175,16 +175,16 @@ public class ResultParser {
 
     /**
      * 从容器列表中提取并清洗结果
-     * 
+     * <p>
      * 优化点：
      * - 将提取和清洗逻辑分离
      * - 容器存在即尝试构造结果，允许字段为 null
      */
     private ParseResult extractAndCleanResults(
-        List<WebElement> containers,
-        EngineLocators locators,
-        String keyword,
-        String engine
+            List<WebElement> containers,
+            EngineLocators locators,
+            String keyword,
+            String engine
     ) {
         List<SearchResult> results = new ArrayList<>();
         int successCount = 0;
@@ -196,7 +196,7 @@ public class ResultParser {
 
             try {
                 SearchResult result = extractResultFromContainer(
-                    container, locators, keyword, engine, position
+                        container, locators, keyword, engine, position
                 );
 
                 if (result != null) {
@@ -219,7 +219,7 @@ public class ResultParser {
 
     /**
      * 评估解析质量并记录日志/触发告警
-     * 
+     * <p>
      * 优化点：
      * - 修复失败率计算逻辑（避免除零）
      * - 修复日志参数顺序
@@ -240,19 +240,19 @@ public class ResultParser {
 
         // 修复：日志参数顺序严格匹配占位符
         logger.info("CSS 选择器解析完成，成功提取 {} 个结果，失败 {} 个，失败率: {}%",
-            success, failure, failureRate * 100);
+                success, failure, failureRate * 100);
 
         // 优化：只有在成功数为 0 且总数 > 0 时才认为是 100% 失败
         boolean isCompleteFailure = (success == 0 && total > 0);
-        
+
         // 优化：失败率超过阈值且不是完全失败时触发告警
         if (failureRate > FAILURE_RATE_ALERT_THRESHOLD && total > 0) {
             // 修复：日志参数顺序严格匹配占位符
             logger.error("【告警】解析失败率超过 50% (失败率: {}%)，DOM 结构可能已变更！" +
-                "引擎: {}, 版本: {}, 总容器数: {}, 失败数: {}",
-                failureRate * 100, locators.engine(), locators.version(), total, failure);
+                            "引擎: {}, 版本: {}, 总容器数: {}, 失败数: {}",
+                    failureRate * 100, locators.engine(), locators.version(), total, failure);
             logger.error("建议检查 Locator 配置文件: {}-{}.yaml",
-                locators.engine(), locators.version());
+                    locators.engine(), locators.version());
         }
 
         // 降级策略日志
@@ -263,15 +263,15 @@ public class ResultParser {
 
     /**
      * 使用启发式算法解析搜索结果（兜底策略）
-     *
+     * <p>
      * 优化点：
      * - 早返回减少嵌套
      * - 明确区分不同失败阶段
      */
     private List<SearchResult> parseByHeuristic(
-        BrowserDriver driver,
-        String keyword,
-        String engine
+            BrowserDriver driver,
+            String keyword,
+            String engine
     ) {
         logger.info("兜底策略：使用启发式算法解析");
 
@@ -285,7 +285,7 @@ public class ResultParser {
 
             // 阶段2：对候选节点进行评分、排序和筛选
             List<HeuristicParser.ScoredCandidate> scoredCandidates =
-                heuristicParser.scoreAndFilterCandidates(candidates);
+                    heuristicParser.scoreAndFilterCandidates(candidates);
             if (scoredCandidates.isEmpty()) {
                 logger.warn("启发式评分后无节点达到最低阈值");
                 return List.of();
@@ -293,7 +293,7 @@ public class ResultParser {
 
             // 阶段3：从高分节点提取结构化数据
             List<SearchResult> results = heuristicParser.extractStructuredData(
-                scoredCandidates, keyword, engine
+                    scoredCandidates, keyword, engine
             );
 
             return results;
@@ -306,18 +306,18 @@ public class ResultParser {
 
     /**
      * 从结果容器中提取结构化数据
-     *
+     * <p>
      * 优化点：
      * - 清晰的阶段划分：提取 -> 清洗 -> 构造
      * - 允许可选字段为 null
      * - 早返回减少嵌套
      */
     private SearchResult extractResultFromContainer(
-        WebElement container,
-        EngineLocators locators,
-        String keyword,
-        String engine,
-        int position
+            WebElement container,
+            EngineLocators locators,
+            String keyword,
+            String engine,
+            int position
     ) {
         try {
             // 阶段1：提取原始字段
@@ -340,16 +340,16 @@ public class ResultParser {
             String id = SearchResult.generateId(cleaned.url, keyword);
 
             return new SearchResult(
-                id,
-                cleaned.title,
-                cleaned.url,
-                cleaned.description,
-                cleaned.displayUrl,
-                position,
-                engine,
-                isAd,
-                richSnippet,
-                Instant.now()
+                    id,
+                    cleaned.title,
+                    cleaned.url,
+                    cleaned.description,
+                    cleaned.displayUrl,
+                    position,
+                    engine,
+                    isAd,
+                    richSnippet,
+                    Instant.now()
             );
 
         } catch (Exception e) {
@@ -375,12 +375,12 @@ public class ResultParser {
      */
     private boolean hasRequiredFields(RawFields raw) {
         return raw.title != null && !raw.title.trim().isEmpty()
-            && raw.url != null && !raw.url.trim().isEmpty();
+                && raw.url != null && !raw.url.trim().isEmpty();
     }
 
     /**
      * 清洗所有文本字段
-     * 
+     * <p>
      * 优化点：
      * - 统一的清洗流程
      * - 清洗顺序固定且可预测
@@ -396,7 +396,7 @@ public class ResultParser {
 
     /**
      * 清洗单个文本字段
-     * 
+     * <p>
      * 优化点：
      * - 固定的清洗顺序
      * - 纯函数，无副作用
@@ -424,7 +424,7 @@ public class ResultParser {
 
     /**
      * 移除脚本和样式标签
-     * 
+     * <p>
      * 优化点：使用 Jsoup.clean 统一处理
      */
     private String removeScriptsAndStyles(String html) {
@@ -437,7 +437,7 @@ public class ResultParser {
 
     /**
      * 移除 HTML 标签
-     * 
+     * <p>
      * 优化点：使用 Jsoup.clean 统一处理
      */
     private String removeHtmlTags(String html) {
@@ -456,7 +456,7 @@ public class ResultParser {
 
     /**
      * 解码 HTML 实体
-     * 
+     * <p>
      * 优化点：Jsoup.clean 已自动处理实体解码
      */
     private String decodeHtmlEntities(String text) {
@@ -466,7 +466,7 @@ public class ResultParser {
 
     /**
      * 规范化空白符
-     * 
+     * <p>
      * 优化点：
      * - 固定的处理顺序
      * - 纯函数
@@ -487,7 +487,7 @@ public class ResultParser {
 
     /**
      * 从容器中提取指定字段
-     *
+     * <p>
      * 优化点：
      * - 早返回减少嵌套
      * - 统一的错误处理
@@ -523,7 +523,7 @@ public class ResultParser {
 
     /**
      * 检测是否为广告结果
-     *
+     * <p>
      * 优化点：
      * - 早返回减少嵌套
      * - 统一的检测逻辑
@@ -573,7 +573,7 @@ public class ResultParser {
 
     /**
      * 检查字符串是否包含广告关键词
-     *
+     * <p>
      * 优化点：
      * - 早返回减少嵌套
      * - 清晰的关键词列表
@@ -587,11 +587,11 @@ public class ResultParser {
 
         // 英文广告关键词
         if (lowerText.contains("ad") ||
-            lowerText.contains("ads") ||
-            lowerText.contains("sponsor") ||
-            lowerText.contains("sponsored") ||
-            lowerText.contains("promotion") ||
-            lowerText.contains("promo")) {
+                lowerText.contains("ads") ||
+                lowerText.contains("sponsor") ||
+                lowerText.contains("sponsored") ||
+                lowerText.contains("promotion") ||
+                lowerText.contains("promo")) {
             return true;
         }
 
@@ -601,7 +601,7 @@ public class ResultParser {
 
     /**
      * 提取富文本片段（可选字段）
-     *
+     * <p>
      * 优化点：
      * - 早返回减少嵌套
      * - 统一的提取逻辑
@@ -660,7 +660,7 @@ public class ResultParser {
 
     /**
      * 清洗 HTML 内容（保留用于向后兼容）
-     *
+     * <p>
      * 优化点：
      * - 委托给新的清洗方法
      * - 保持接口不变
@@ -715,8 +715,8 @@ public class ResultParser {
         final int failureCount;
         final boolean noContainersFound;
 
-        ParseResult(List<SearchResult> results, int totalContainers, 
-                   int successCount, int failureCount, boolean noContainersFound) {
+        ParseResult(List<SearchResult> results, int totalContainers,
+                    int successCount, int failureCount, boolean noContainersFound) {
             this.results = results;
             this.totalContainers = totalContainers;
             this.successCount = successCount;

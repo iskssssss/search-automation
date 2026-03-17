@@ -35,7 +35,7 @@ public record BatchSearchRequest(
         if (parallel == null) parallel = true;
         if (failFast == null) failFast = false;
     }
-    
+
     /**
      * 简化构造器 - 仅需请求列表
      */

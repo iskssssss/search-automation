@@ -16,10 +16,10 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
  * 需求：7.1, 7.2
  */
 public class SeleniumWaitConditions {
-    
+
     /**
      * 等待元素可见
-     * 
+     *
      * @param locator 定位器
      * @return WaitCondition 实例
      */
@@ -36,10 +36,10 @@ public class SeleniumWaitConditions {
             return false;
         };
     }
-    
+
     /**
      * 等待元素可点击
-     * 
+     *
      * @param locator 定位器
      * @return WaitCondition 实例
      */
@@ -56,10 +56,10 @@ public class SeleniumWaitConditions {
             return false;
         };
     }
-    
+
     /**
      * 等待页面加载完成
-     * 
+     *
      * @return WaitCondition 实例
      */
     public static WaitCondition pageLoadComplete() {
@@ -75,10 +75,10 @@ public class SeleniumWaitConditions {
             return false;
         };
     }
-    
+
     /**
      * 等待元素存在（不一定可见）
-     * 
+     *
      * @param locator 定位器
      * @return WaitCondition 实例
      */
@@ -95,10 +95,10 @@ public class SeleniumWaitConditions {
             return false;
         };
     }
-    
+
     /**
      * 等待元素不可见
-     * 
+     *
      * @param locator 定位器
      * @return WaitCondition 实例
      */
@@ -115,10 +115,10 @@ public class SeleniumWaitConditions {
             return false;
         };
     }
-    
+
     /**
      * 等待 URL 包含指定文本
-     * 
+     *
      * @param urlFragment URL 片段
      * @return WaitCondition 实例
      */
@@ -134,10 +134,10 @@ public class SeleniumWaitConditions {
             return false;
         };
     }
-    
+
     /**
      * 等待标题包含指定文本
-     * 
+     *
      * @param title 标题文本
      * @return WaitCondition 实例
      */
@@ -153,7 +153,7 @@ public class SeleniumWaitConditions {
             return false;
         };
     }
-    
+
     /**
      * 将领域层 Locator 转换为 Selenium By
      */

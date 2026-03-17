@@ -10,10 +10,10 @@ import com.zhixiaoyuan.search.domain.driver.BrowserDriver;
  * @author Search Automation Team
  */
 public interface CaptchaDetector {
-    
+
     /**
      * 检测验证码类型
-     * 
+     *
      * @param driver BrowserDriver 实例
      * @return 验证码类型代码（如 "recaptcha_v2", "hcaptcha" 等）
      */

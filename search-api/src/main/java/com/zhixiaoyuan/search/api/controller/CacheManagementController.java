@@ -22,9 +22,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/cache")
 public class CacheManagementController {
-    
+
     private static final Logger logger = LoggerFactory.getLogger(CacheManagementController.class);
-    
+
     private final PredictiveCacheManager predictiveCacheManager;
     private final WarmupCacheScheduled warmupCacheScheduled;
 
@@ -35,10 +35,10 @@ public class CacheManagementController {
         this.predictiveCacheManager = predictiveCacheManager;
         this.warmupCacheScheduled = warmupCacheScheduled;
     }
-    
+
     /**
      * 获取缓存统计信息摘要
-     * 
+     * <p>
      * GET /api/v1/cache/statistics
      */
     @GetMapping("/statistics")
@@ -47,10 +47,10 @@ public class CacheManagementController {
         Map<String, Object> summary = predictiveCacheManager.getStatisticsSummary();
         return ResponseEntity.ok(summary);
     }
-    
+
     /**
      * 获取热门查询列表
-     * 
+     * <p>
      * GET /api/v1/cache/hot-queries?topN=20
      */
     @GetMapping("/hot-queries")
@@ -61,10 +61,10 @@ public class CacheManagementController {
         List<QueryStatistics> hotQueries = predictiveCacheManager.getHotQueries(topN);
         return ResponseEntity.ok(hotQueries);
     }
-    
+
     /**
      * 获取预加载建议列表
-     * 
+     * <p>
      * GET /api/v1/cache/preload-suggestions
      */
     @GetMapping("/preload-suggestions")
@@ -73,16 +73,16 @@ public class CacheManagementController {
         List<QueryStatistics> suggestions = predictiveCacheManager.getPreloadSuggestions();
         return ResponseEntity.ok(suggestions);
     }
-    
+
     /**
      * 手动触发缓存预热
-     * 
+     * <p>
      * POST /api/v1/cache/warmup
      */
     @PostMapping("/warmup")
     public ResponseEntity<Map<String, String>> triggerWarmup() {
         logger.info("手动触发缓存预热");
-        
+
         try {
             this.warmupCacheScheduled.warmupCache();
             return ResponseEntity.ok(Map.of(
@@ -97,16 +97,16 @@ public class CacheManagementController {
             ));
         }
     }
-    
+
     /**
      * 清空查询统计信息
-     * 
+     * <p>
      * DELETE /api/v1/cache/statistics
      */
     @DeleteMapping("/statistics")
     public ResponseEntity<Map<String, String>> clearStatistics() {
         logger.info("清空查询统计信息");
-        
+
         try {
             predictiveCacheManager.clearStatistics();
             return ResponseEntity.ok(Map.of(

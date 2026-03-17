@@ -64,7 +64,7 @@ public record SearchRequest(
         if (deviceType == null) deviceType = DeviceType.DESKTOP;
         if (safeSearch == null) safeSearch = false;
     }
-    
+
     /**
      * 简化构造器 - 仅需关键词和引擎
      */

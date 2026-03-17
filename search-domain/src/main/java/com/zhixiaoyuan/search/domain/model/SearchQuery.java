@@ -40,7 +40,7 @@ public record SearchQuery(
         if (deviceType == null) deviceType = com.zhixiaoyuan.search.common.enums.DeviceType.DESKTOP;
         if (safeSearch == null) safeSearch = false;
     }
-    
+
     /**
      * 简化构造器 - 仅需关键词
      */

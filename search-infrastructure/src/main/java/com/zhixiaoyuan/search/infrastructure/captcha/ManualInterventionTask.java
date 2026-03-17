@@ -1,5 +1,8 @@
 package com.zhixiaoyuan.search.infrastructure.captcha;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.Instant;
 import java.util.UUID;
 
@@ -10,17 +13,20 @@ import java.util.UUID;
  * 
  * @author Search Automation Team
  */
+@Getter
 public class ManualInterventionTask {
-    
+
     private final String taskId;
     private final String engineName;
     private final CaptchaType captchaType;
     private final String currentUrl;
     private final byte[] screenshot;
     private final Instant timestamp;
+    @Setter
     private volatile TaskStatus status;
+    @Setter
     private String solution;
-    
+
     private ManualInterventionTask(Builder builder) {
         this.taskId = UUID.randomUUID().toString();
         this.engineName = builder.engineName;
@@ -30,11 +36,11 @@ public class ManualInterventionTask {
         this.timestamp = builder.timestamp;
         this.status = TaskStatus.PENDING;
     }
-    
+
     public static Builder builder() {
         return new Builder();
     }
-    
+
     /**
      * 任务状态枚举
      */
@@ -45,49 +51,7 @@ public class ManualInterventionTask {
         FAILED,     // 失败
         TIMEOUT     // 超时
     }
-    
-    // Getters and Setters
-    
-    public String getTaskId() {
-        return taskId;
-    }
-    
-    public String getEngineName() {
-        return engineName;
-    }
-    
-    public CaptchaType getCaptchaType() {
-        return captchaType;
-    }
-    
-    public String getCurrentUrl() {
-        return currentUrl;
-    }
-    
-    public byte[] getScreenshot() {
-        return screenshot;
-    }
-    
-    public Instant getTimestamp() {
-        return timestamp;
-    }
-    
-    public TaskStatus getStatus() {
-        return status;
-    }
-    
-    public void setStatus(TaskStatus status) {
-        this.status = status;
-    }
-    
-    public String getSolution() {
-        return solution;
-    }
-    
-    public void setSolution(String solution) {
-        this.solution = solution;
-    }
-    
+
     /**
      * Builder 类
      */
@@ -97,37 +61,37 @@ public class ManualInterventionTask {
         private String currentUrl;
         private byte[] screenshot;
         private Instant timestamp;
-        
+
         public Builder engineName(String engineName) {
             this.engineName = engineName;
             return this;
         }
-        
+
         public Builder captchaType(CaptchaType captchaType) {
             this.captchaType = captchaType;
             return this;
         }
-        
+
         public Builder currentUrl(String currentUrl) {
             this.currentUrl = currentUrl;
             return this;
         }
-        
+
         public Builder screenshot(byte[] screenshot) {
             this.screenshot = screenshot;
             return this;
         }
-        
+
         public Builder timestamp(Instant timestamp) {
             this.timestamp = timestamp;
             return this;
         }
-        
+
         public ManualInterventionTask build() {
             return new ManualInterventionTask(this);
         }
     }
-    
+
     @Override
     public String toString() {
         return "ManualInterventionTask{" +

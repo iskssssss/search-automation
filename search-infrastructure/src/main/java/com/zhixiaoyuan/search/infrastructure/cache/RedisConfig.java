@@ -30,10 +30,10 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
     matchIfMissing = true
 )
 public class RedisConfig {
-    
+
     /**
      * 配置 RedisTemplate
-     * 
+     * <p>
      * 使用 GenericJackson2JsonRedisSerializer 进行值的序列化
      * 这样可以保留类型信息，正确反序列化复杂对象
      */
@@ -57,18 +57,18 @@ public class RedisConfig {
         template.afterPropertiesSet();
         return template;
     }
-    
+
     /**
      * 配置 ObjectMapper（用于 JSON 序列化）
-     * 
+     * <p>
      * 注意：如果应用中已经有 ObjectMapper Bean，此 Bean 不会被创建
      */
     @Bean
     @ConditionalOnProperty(
-        prefix = "search.automation.cache",
-        name = "create-object-mapper",
-        havingValue = "true",
-        matchIfMissing = false
+            prefix = "search.automation.cache",
+            name = "create-object-mapper",
+            havingValue = "true",
+            matchIfMissing = false
     )
     public ObjectMapper cacheObjectMapper() {
         ObjectMapper mapper = new ObjectMapper();

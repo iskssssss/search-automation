@@ -45,14 +45,14 @@ public record SearchResult(
 ) {
     /**
      * 生成唯一 ID（基于 URL 和关键词的哈希）
-     * 
-     * @param url 搜索结果 URL
+     *
+     * @param url     搜索结果 URL
      * @param keyword 搜索关键词
      * @return 唯一标识符
      */
     public static String generateId(String url, String keyword) {
         return UUID.nameUUIDFromBytes(
-            (url + keyword).getBytes(StandardCharsets.UTF_8)
+                (url + keyword).getBytes(StandardCharsets.UTF_8)
         ).toString();
     }
 }

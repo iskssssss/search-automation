@@ -3,7 +3,6 @@ package com.zhixiaoyuan.search.adapter.registry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.RepeatedTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -42,11 +41,11 @@ class GrayscaleManagerTest {
         assertTrue(manager.hasGrayscaleConfig("google"));
         GrayscaleConfig retrieved = manager.getGrayscaleConfig("google");
         assertNotNull(retrieved);
-        assertEquals("google", retrieved.getEngineName());
-        assertEquals("2.0", retrieved.getNewVersion());
-        assertEquals("1.0", retrieved.getOldVersion());
-        assertEquals(0.5, retrieved.getNewVersionTrafficPercentage());
-        assertTrue(retrieved.isEnabled());
+        assertEquals("google", retrieved.engineName());
+        assertEquals("2.0", retrieved.newVersion());
+        assertEquals("1.0", retrieved.oldVersion());
+        assertEquals(0.5, retrieved.newVersionTrafficPercentage());
+        assertTrue(retrieved.enabled());
     }
     
     @Test
@@ -150,13 +149,13 @@ class GrayscaleManagerTest {
         // Given
         GrayscaleConfig config = new GrayscaleConfig("google", "2.0", "1.0", 0.5, false);
         manager.setGrayscaleConfig(config);
-        assertFalse(manager.getGrayscaleConfig("google").isEnabled());
+        assertFalse(manager.getGrayscaleConfig("google").enabled());
         
         // When
         manager.enableGrayscale("google");
         
         // Then
-        assertTrue(manager.getGrayscaleConfig("google").isEnabled());
+        assertTrue(manager.getGrayscaleConfig("google").enabled());
     }
     
     @Test
@@ -165,13 +164,13 @@ class GrayscaleManagerTest {
         // Given
         GrayscaleConfig config = new GrayscaleConfig("google", "2.0", "1.0", 0.5, true);
         manager.setGrayscaleConfig(config);
-        assertTrue(manager.getGrayscaleConfig("google").isEnabled());
+        assertTrue(manager.getGrayscaleConfig("google").enabled());
         
         // When
         manager.disableGrayscale("google");
         
         // Then
-        assertFalse(manager.getGrayscaleConfig("google").isEnabled());
+        assertFalse(manager.getGrayscaleConfig("google").enabled());
     }
     
     @Test
@@ -180,13 +179,13 @@ class GrayscaleManagerTest {
         // Given
         GrayscaleConfig config = new GrayscaleConfig("google", "2.0", "1.0", 0.5, true);
         manager.setGrayscaleConfig(config);
-        assertEquals(0.5, manager.getGrayscaleConfig("google").getNewVersionTrafficPercentage());
+        assertEquals(0.5, manager.getGrayscaleConfig("google").newVersionTrafficPercentage());
         
         // When
         manager.adjustTrafficPercentage("google", 0.8);
         
         // Then
-        assertEquals(0.8, manager.getGrayscaleConfig("google").getNewVersionTrafficPercentage());
+        assertEquals(0.8, manager.getGrayscaleConfig("google").newVersionTrafficPercentage());
     }
     
     @Test
@@ -227,7 +226,7 @@ class GrayscaleManagerTest {
         manager.setGrayscaleConfig(config2);
         
         // Then
-        assertEquals(0.0, manager.getGrayscaleConfig("google").getNewVersionTrafficPercentage());
-        assertEquals(1.0, manager.getGrayscaleConfig("bing").getNewVersionTrafficPercentage());
+        assertEquals(0.0, manager.getGrayscaleConfig("google").newVersionTrafficPercentage());
+        assertEquals(1.0, manager.getGrayscaleConfig("bing").newVersionTrafficPercentage());
     }
 }

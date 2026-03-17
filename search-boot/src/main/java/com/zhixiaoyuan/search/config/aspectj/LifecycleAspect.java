@@ -1,4 +1,4 @@
-package com.zhixiaoyuan.search.infrastructure.aspect;
+package com.zhixiaoyuan.search.config.aspectj;
 
 import com.zhixiaoyuan.search.monitoring.trace.TraceContext;
 import org.aspectj.lang.ProceedingJoinPoint;

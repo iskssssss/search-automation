@@ -45,24 +45,24 @@ public record SearchResponse(
      * 创建成功响应
      */
     public static SearchResponse success(
-        String traceId,
-        String keyword,
-        String engine,
-        List<SearchResult> results,
-        Integer page,
-        Long executionTimeMs,
-        Boolean cached
+            String traceId,
+            String keyword,
+            String engine,
+            List<SearchResult> results,
+            Integer page,
+            Long executionTimeMs,
+            Boolean cached
     ) {
         return new SearchResponse(
-            traceId,
-            keyword,
-            engine,
-            results.size(),
-            page,
-            results,
-            executionTimeMs,
-            Instant.now(),
-            cached
+                traceId,
+                keyword,
+                engine,
+                results.size(),
+                page,
+                results,
+                executionTimeMs,
+                Instant.now(),
+                cached
         );
     }
 }

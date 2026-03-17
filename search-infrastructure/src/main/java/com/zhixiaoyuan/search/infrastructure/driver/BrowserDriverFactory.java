@@ -48,10 +48,10 @@ public class BrowserDriverFactory {
      */
     public BrowserDriver createDriver(BrowserDriverConfig config) {
         logger.info("创建浏览器驱动: 类型={}, 无头模式={}, Stealth={}, 设备={}",
-            config.getBrowserType(),
-            config.isHeadless(),
-            config.isStealthEnabled(),
-            config.getDeviceType()
+                config.getBrowserType(),
+                config.isHeadless(),
+                config.isStealthEnabled(),
+                config.getDeviceType()
         );
 
         // 如果配置中没有指定代理，从代理池获取

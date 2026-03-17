@@ -43,24 +43,24 @@ public record BatchSearchResponse(
      * 创建批量搜索响应
      */
     public static BatchSearchResponse create(
-        String traceId,
-        List<SearchResponse> results,
-        Map<Integer, String> errors,
-        Long executionTimeMs
+            String traceId,
+            List<SearchResponse> results,
+            Map<Integer, String> errors,
+            Long executionTimeMs
     ) {
         int totalRequests = results.size() + errors.size();
         int successfulRequests = results.size();
         int failedRequests = errors.size();
-        
+
         return new BatchSearchResponse(
-            traceId,
-            totalRequests,
-            successfulRequests,
-            failedRequests,
-            results,
-            errors,
-            executionTimeMs,
-            Instant.now()
+                traceId,
+                totalRequests,
+                successfulRequests,
+                failedRequests,
+                results,
+                errors,
+                executionTimeMs,
+                Instant.now()
         );
     }
 }

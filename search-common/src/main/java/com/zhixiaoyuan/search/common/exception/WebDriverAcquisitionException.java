@@ -1,5 +1,7 @@
 package com.zhixiaoyuan.search.common.exception;
 
+import lombok.Getter;
+
 /**
  * WebDriver 获取异常（瞬态错误，可重试）
  * 
@@ -8,73 +10,66 @@ package com.zhixiaoyuan.search.common.exception;
  * 
  * @author Search Automation Team
  */
+@Getter
 public class WebDriverAcquisitionException extends SearchAutomationException {
-    
+
     /**
      * 错误码常量
      */
     public static final String ERROR_CODE = "WEBDRIVER_ACQUISITION_FAILED";
-    
+
     /**
      * 浏览器类型
+     * -- GETTER --
+     *  获取浏览器类型
+     *
+     * @return 浏览器类型
+
      */
     private final String browserType;
-    
+
     /**
      * 对象池状态信息
+     * -- GETTER --
+     *  获取对象池状态信息
+     *
+     * @return 对象池状态信息（可能为 null）
+
      */
     private final String poolStatus;
-    
+
     /**
      * 构造函数
-     * 
+     *
      * @param browserType 浏览器类型
-     * @param cause 原始异常
+     * @param cause       原始异常
      */
     public WebDriverAcquisitionException(String browserType, Throwable cause) {
         this(browserType, null, cause);
     }
-    
+
     /**
      * 构造函数（包含对象池状态）
-     * 
+     *
      * @param browserType 浏览器类型
-     * @param poolStatus 对象池状态信息
-     * @param cause 原始异常
+     * @param poolStatus  对象池状态信息
+     * @param cause       原始异常
      */
     public WebDriverAcquisitionException(String browserType, String poolStatus, Throwable cause) {
         super(
-            String.format("获取 WebDriver 实例失败 [浏览器=%s, 对象池状态=%s]", 
-                browserType, poolStatus != null ? poolStatus : "未知"),
-            cause,
-            ERROR_CODE,
-            true  // 瞬态错误，可重试
+                String.format("获取 WebDriver 实例失败 [浏览器=%s, 对象池状态=%s]",
+                        browserType, poolStatus != null ? poolStatus : "未知"),
+                cause,
+                ERROR_CODE,
+                true  // 瞬态错误，可重试
         );
         this.browserType = browserType;
         this.poolStatus = poolStatus;
     }
-    
-    /**
-     * 获取浏览器类型
-     * 
-     * @return 浏览器类型
-     */
-    public String getBrowserType() {
-        return browserType;
-    }
-    
-    /**
-     * 获取对象池状态信息
-     * 
-     * @return 对象池状态信息（可能为 null）
-     */
-    public String getPoolStatus() {
-        return poolStatus;
-    }
-    
+
     /**
      * 判断是否包含对象池状态信息
-     * 
+     *
      * @return true 如果包含对象池状态信息
      */
     public boolean hasPoolStatus() {

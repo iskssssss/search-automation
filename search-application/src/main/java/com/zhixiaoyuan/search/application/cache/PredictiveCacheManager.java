@@ -27,7 +27,7 @@ import java.util.function.Function;
  */
 @Service
 public class PredictiveCacheManager {
-    
+
     private static final Logger logger = LoggerFactory.getLogger(PredictiveCacheManager.class);
 
     private final PredictiveCacheService predictiveCacheService;
@@ -37,7 +37,7 @@ public class PredictiveCacheManager {
     ) {
         this.predictiveCacheService = predictiveCacheService;
     }
-    
+
     /**
      * 记录查询访问（用于收集查询模式）
      *
@@ -48,14 +48,14 @@ public class PredictiveCacheManager {
         if (engineName == null || query == null) {
             return;
         }
-        
+
         predictiveCacheService.recordQueryAccess(engineName, query);
         logger.debug("记录查询访问: engine={}, query={}", engineName, query);
     }
-    
+
     /**
      * 获取热门查询列表
-     * 
+     *
      * @param topN 返回前 N 个热门查询
      * @return 热门查询统计列表
      */
@@ -64,10 +64,10 @@ public class PredictiveCacheManager {
         logger.debug("获取热门查询: count={}", hotQueries.size());
         return hotQueries;
     }
-    
+
     /**
      * 获取预加载建议列表
-     * 
+     *
      * @return 需要预加载的查询列表
      */
     public List<QueryStatistics> getPreloadSuggestions() {
@@ -75,32 +75,32 @@ public class PredictiveCacheManager {
         logger.debug("获取预加载建议: count={}", suggestions.size());
         return suggestions;
     }
-    
+
     /**
      * 手动触发预热
-     * 
-     * @param engineName 搜索引擎名称
-     * @param keyword 关键词
+     *
+     * @param engineName      搜索引擎名称
+     * @param keyword         关键词
      * @param preloadFunction 预加载函数（执行实际搜索）
      */
     public void preloadQuery(
-            String engineName, 
+            String engineName,
             String keyword,
             Function<SearchQuery, List<SearchResult>> preloadFunction
     ) {
         logger.info("手动预热查询: engine={}, keyword={}", engineName, keyword);
         predictiveCacheService.preloadQuery(engineName, keyword, preloadFunction);
     }
-    
+
     /**
      * 获取统计信息摘要
-     * 
+     *
      * @return 统计信息
      */
     public Map<String, Object> getStatisticsSummary() {
         return predictiveCacheService.getStatisticsSummary();
     }
-    
+
     /**
      * 清空统计信息
      */

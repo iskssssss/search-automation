@@ -26,23 +26,23 @@ import java.util.Map;
  */
 @Component
 public class WebDriverPoolHealthIndicator implements HealthIndicator {
-    
+
     private static final Logger logger = LoggerFactory.getLogger(WebDriverPoolHealthIndicator.class);
-    
+
     /**
      * 池饱和阈值（90%）
      */
     private static final double SATURATION_THRESHOLD = 0.9;
-    
+
     private final WebDriverPool driverPool;
-    
+
     public WebDriverPoolHealthIndicator(WebDriverPool driverPool) {
         this.driverPool = driverPool;
     }
-    
+
     /**
      * 执行健康检查
-     * 
+     *
      * @return Health 对象，包含状态和详细信息
      */
     @Override
@@ -50,19 +50,19 @@ public class WebDriverPoolHealthIndicator implements HealthIndicator {
         try {
             // 获取池统计信息
             Map<String, Object> stats = driverPool.getPoolStatistics();
-            
+
             int active = (int) stats.get("activeCount");
             int idle = (int) stats.get("idleCount");
             int maxTotalPerKey = (int) stats.get("configMaxTotalPerKey");
-            
+
             // 计算饱和度
             double saturation = maxTotalPerKey > 0 ? (double) active / maxTotalPerKey : 0.0;
-            
+
             // 判断健康状态
             if (saturation >= SATURATION_THRESHOLD) {
-                logger.warn("WebDriver 池接近饱和: active={}, max={}, saturation={}", 
+                logger.warn("WebDriver 池接近饱和: active={}, max={}, saturation={}",
                         active, maxTotalPerKey, saturation);
-                
+
                 return Health.down()
                         .withDetail("active", active)
                         .withDetail("idle", idle)
@@ -71,7 +71,7 @@ public class WebDriverPoolHealthIndicator implements HealthIndicator {
                         .withDetail("reason", "WebDriver 池接近饱和")
                         .build();
             }
-            
+
             // 健康状态
             return Health.up()
                     .withDetail("active", active)
@@ -81,10 +81,10 @@ public class WebDriverPoolHealthIndicator implements HealthIndicator {
                     .withDetail("averageUsageCount", stats.get("averageUsageCount"))
                     .withDetail("averageAgeInSeconds", stats.get("averageAgeInSeconds"))
                     .build();
-            
+
         } catch (Exception e) {
             logger.error("WebDriver 池健康检查失败", e);
-            
+
             return Health.down()
                     .withDetail("reason", "健康检查执行失败")
                     .withDetail("error", e.getMessage())

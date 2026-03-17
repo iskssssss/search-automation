@@ -21,27 +21,27 @@ public record EngineLocators(
 ) {
     /**
      * 获取指定字段的选择器
-     * 
+     *
      * @param fieldName 字段名（如 "result_container", "title", "url"）
      * @return CSS/XPath 选择器，如果不存在返回 null
      */
     public String getSelector(String fieldName) {
         return selectors.get(fieldName);
     }
-    
+
     /**
      * 检查是否包含指定字段的选择器
-     * 
+     *
      * @param fieldName 字段名
      * @return true 如果存在该选择器
      */
     public boolean hasSelector(String fieldName) {
         return selectors.containsKey(fieldName);
     }
-    
+
     /**
      * 获取配置的唯一标识
-     * 
+     *
      * @return 格式为 "engine-version" 的标识符
      */
     public String getConfigId() {

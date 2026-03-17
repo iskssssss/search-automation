@@ -66,7 +66,7 @@ public class SearchAutomationApplication {
 
     /**
      * 应用启动入口
-     * 
+     *
      * @param args 命令行参数
      */
     public static void main(String[] args) {

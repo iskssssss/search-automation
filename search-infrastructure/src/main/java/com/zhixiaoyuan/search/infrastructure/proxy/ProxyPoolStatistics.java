@@ -19,33 +19,33 @@ public record ProxyPoolStatistics(
     int totalFailure,
     double overallSuccessRate
 ) {
-    
+
     /**
      * 获取不可用代理数
      */
     public int unavailableProxies() {
         return totalProxies - availableProxies;
     }
-    
+
     /**
      * 获取总请求数
      */
     public int totalRequests() {
         return totalSuccess + totalFailure;
     }
-    
+
     /**
      * 获取整体失败率
      */
     public double overallFailureRate() {
         return 1.0 - overallSuccessRate;
     }
-    
+
     @Override
     public String toString() {
         return String.format(
-            "ProxyPoolStatistics{total=%d, available=%d, success=%d, failure=%d, successRate=%.2f%%}",
-            totalProxies, availableProxies, totalSuccess, totalFailure, overallSuccessRate * 100
+                "ProxyPoolStatistics{total=%d, available=%d, success=%d, failure=%d, successRate=%.2f%%}",
+                totalProxies, availableProxies, totalSuccess, totalFailure, overallSuccessRate * 100
         );
     }
 }

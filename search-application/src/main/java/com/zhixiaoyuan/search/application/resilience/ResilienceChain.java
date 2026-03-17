@@ -31,17 +31,17 @@ import java.util.function.Supplier;
  * 模块：search-application
  */
 public class ResilienceChain {
-    
+
     private static final Logger logger = LoggerFactory.getLogger(ResilienceChain.class);
-    
+
     private final RetryManager retryManager;
     private final CircuitBreakerManager circuitBreakerManager;
     private final RateLimiterManager rateLimiterManager;
-    
+
     private final boolean retryEnabled;
     private final boolean circuitBreakerEnabled;
     private final boolean rateLimitEnabled;
-    
+
     private ResilienceChain(Builder builder) {
         this.retryManager = builder.retryManager;
         this.circuitBreakerManager = builder.circuitBreakerManager;
@@ -50,54 +50,54 @@ public class ResilienceChain {
         this.circuitBreakerEnabled = builder.circuitBreakerEnabled;
         this.rateLimitEnabled = builder.rateLimitEnabled;
     }
-    
+
     /**
      * 执行带弹性机制的操作
-     * 
+     * <p>
      * 弹性机制堆栈（从外到内）：
      * 速率限制 → 断路器 → 重试 → 实际操作
-     * 
+     *
      * @param engineName 搜索引擎名称（用于区分不同引擎的弹性配置）
-     * @param operation 实际操作
-     * @param <T> 返回值类型
+     * @param operation  实际操作
+     * @param <T>        返回值类型
      * @return 操作结果
      */
     public <T> T execute(String engineName, Supplier<T> operation) {
         logger.debug("执行弹性机制链: engineName={}, retry={}, circuitBreaker={}, rateLimit={}",
                 engineName, retryEnabled, circuitBreakerEnabled, rateLimitEnabled);
-        
+
         Supplier<T> wrappedOperation = operation;
-        
+
         // 从内到外包装：重试 → 断路器 → 速率限制
-        
+
         // 1. 重试（最内层）
         if (retryEnabled && retryManager != null) {
             Supplier<T> finalWrappedOperation = wrappedOperation;
             wrappedOperation = () -> retryManager.executeWithRetry(engineName, finalWrappedOperation);
         }
-        
+
         // 2. 断路器（中间层）
         if (circuitBreakerEnabled && circuitBreakerManager != null) {
             Supplier<T> finalWrappedOperation = wrappedOperation;
             wrappedOperation = () -> circuitBreakerManager.executeWithCircuitBreaker(engineName, finalWrappedOperation);
         }
-        
+
         // 3. 速率限制（最外层）
         if (rateLimitEnabled && rateLimiterManager != null) {
             Supplier<T> finalWrappedOperation = wrappedOperation;
             wrappedOperation = () -> rateLimiterManager.executeWithRateLimit(engineName, finalWrappedOperation);
         }
-        
+
         return wrappedOperation.get();
     }
-    
+
     /**
      * 创建构建器
      */
     public static Builder builder() {
         return new Builder();
     }
-    
+
     /**
      * 构建器
      */
@@ -105,11 +105,11 @@ public class ResilienceChain {
         private RetryManager retryManager;
         private CircuitBreakerManager circuitBreakerManager;
         private RateLimiterManager rateLimiterManager;
-        
+
         private boolean retryEnabled = true;
         private boolean circuitBreakerEnabled = true;
         private boolean rateLimitEnabled = true;
-        
+
         /**
          * 配置重试管理器
          */
@@ -117,7 +117,7 @@ public class ResilienceChain {
             this.retryManager = retryManager;
             return this;
         }
-        
+
         /**
          * 配置断路器管理器
          */
@@ -125,7 +125,7 @@ public class ResilienceChain {
             this.circuitBreakerManager = circuitBreakerManager;
             return this;
         }
-        
+
         /**
          * 配置速率限制管理器
          */
@@ -133,7 +133,7 @@ public class ResilienceChain {
             this.rateLimiterManager = rateLimiterManager;
             return this;
         }
-        
+
         /**
          * 启用/禁用重试
          */
@@ -141,7 +141,7 @@ public class ResilienceChain {
             this.retryEnabled = enabled;
             return this;
         }
-        
+
         /**
          * 启用/禁用断路器
          */
@@ -149,7 +149,7 @@ public class ResilienceChain {
             this.circuitBreakerEnabled = enabled;
             return this;
         }
-        
+
         /**
          * 启用/禁用速率限制
          */
@@ -157,7 +157,7 @@ public class ResilienceChain {
             this.rateLimitEnabled = enabled;
             return this;
         }
-        
+
         /**
          * 构建弹性机制链
          */

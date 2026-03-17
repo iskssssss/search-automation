@@ -25,18 +25,18 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class RedisHealthIndicator implements HealthIndicator {
-    
+
     private static final Logger logger = LoggerFactory.getLogger(RedisHealthIndicator.class);
-    
+
     private final RedisTemplate<String, String> redisTemplate;
-    
+
     public RedisHealthIndicator(RedisTemplate<String, String> redisTemplate) {
         this.redisTemplate = redisTemplate;
     }
-    
+
     /**
      * 执行健康检查
-     * 
+     *
      * @return Health 对象，包含状态和详细信息
      */
     @Override
@@ -46,27 +46,27 @@ public class RedisHealthIndicator implements HealthIndicator {
             Health.Builder builder = redisTemplate.execute((RedisConnection connection) -> {
                 // 执行 PING
                 String pong = connection.ping();
-                
+
                 if (pong == null || !"PONG".equals(pong)) {
                     logger.warn("Redis PING 命令返回异常: {}", pong);
                     return Health.down()
                             .withDetail("reason", "PING 命令返回异常")
                             .withDetail("response", pong != null ? pong : "null");
                 }
-                
+
                 // PING 成功，尝试获取服务器信息
                 Health.Builder healthBuilder = Health.up();
-                
+
                 try {
                     var properties = connection.serverCommands().info();
-                    
+
                     if (properties != null) {
                         // 提取关键信息
                         String version = properties.getProperty("redis_version");
                         String usedMemory = properties.getProperty("used_memory_human");
                         String connectedClients = properties.getProperty("connected_clients");
                         String uptimeInDays = properties.getProperty("uptime_in_days");
-                        
+
                         if (version != null) {
                             healthBuilder.withDetail("version", version);
                         }
@@ -84,15 +84,15 @@ public class RedisHealthIndicator implements HealthIndicator {
                     // 获取服务器信息失败不影响健康状态
                     logger.debug("获取 Redis 服务器信息失败", e);
                 }
-                
+
                 return healthBuilder;
             });
-            
+
             return builder.build();
-            
+
         } catch (Exception e) {
             logger.error("Redis 健康检查失败", e);
-            
+
             return Health.down()
                     .withDetail("reason", "连接失败或执行命令异常")
                     .withDetail("error", e.getMessage())
